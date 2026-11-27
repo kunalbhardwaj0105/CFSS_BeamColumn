@@ -1,0 +1,121 @@
+"""
+tests/test_api.py
+
+Integration tests for the FastAPI web application (web/app.py).
+Uses httpx.AsyncClient with ASGI transport — no live server needed.
+"""
+
+import io
+import json
+
+import httpx
+import openpyxl
+import pytest
+
+from web.app import app
+
+BENCHMARK_INPUT = {
+    "name": "Benchmark_C175",
+    "h": 174.94,
+    "b": 64.79,
+    "lip": 17.965,
+    "t": 1.52,
+    "r_i": 4.2,
+    "L": 1000.2,
+    "P": 1.0,
+    "Mx": 0.0,
+    "My": 0.0,
+    "Fy": 447.8,
+    "E": 195706.0,
+    "nu": 0.3,
+    "Fu": 525.4,
+}
+
+
+@pytest.fixture
+def client():
+    transport = httpx.ASGITransport(app=app)
+    return httpx.AsyncClient(transport=transport, base_url="http://test")
+
+
+@pytest.mark.anyio
+async def test_analyze_benchmark(client):
+    """POST /api/analyze returns correct benchmark values."""
+    r = await client.post("/api/analyze", json=BENCHMARK_INPUT)
+    assert r.status_code == 200
+    data = r.json()
+
+    assert data["section_name"] == "Benchmark_C175"
+
+    s = data["summary"]
+    assert s["Ag"] == pytest.approx(487.4001, abs=1e-3)
+    assert s["Aeff"] == pytest.approx(231.6394, abs=1e-3)
+    assert s["NbRd_kN"] == pytest.approx(91.4949, abs=1e-3)
+    assert s["Ned_kN"] == pytest.approx(84.2484, abs=1e-2)
+    assert s["distortional_status"] == "Distortional Buckling Occurs"
+
+    assert len(data["groups"]) == 5
+    assert "diagrams" in data
+    assert "summary_png_b64" in data["diagrams"]
+    assert "iterations_png_b64" in data["diagrams"]
+
+    modes = data["buckling_modes"]
+    assert list(modes.keys()) == [
+        "gross", "local_iter1", "local_iter2", "local_iter3", "distortional"
+    ]
+
+    # Confirm JSON-safe
+    json.dumps(data, allow_nan=False)
+
+
+@pytest.mark.anyio
+async def test_analyze_invalid_input(client):
+    """POST with invalid geometry returns 422."""
+    bad = {**BENCHMARK_INPUT, "t": 0.0}
+    r = await client.post("/api/analyze", json=bad)
+    assert r.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_download_xlsx(client):
+    """Run analysis then download .xlsx — verify it's a valid workbook."""
+    # First analyze
+    r1 = await client.post("/api/analyze", json=BENCHMARK_INPUT)
+    assert r1.status_code == 200
+
+    # Then download
+    r2 = await client.get("/api/download/xlsx")
+    assert r2.status_code == 200
+    assert "spreadsheetml" in r2.headers.get("content-type", "")
+    wb = openpyxl.load_workbook(io.BytesIO(r2.content), data_only=True)
+    assert "Section Results" in wb.sheetnames
+
+
+@pytest.mark.anyio
+async def test_diagram_endpoints(client):
+    """Run analysis then fetch summary and iterations PNGs."""
+    r1 = await client.post("/api/analyze", json=BENCHMARK_INPUT)
+    assert r1.status_code == 200
+
+    for kind in ("summary", "iterations"):
+        r = await client.get(f"/api/diagram/{kind}")
+        assert r.status_code == 200
+        assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+@pytest.mark.anyio
+async def test_diagram_before_analysis(client):
+    """Diagram endpoint returns 404 when no analysis has been run."""
+    # Reset cached section — in production this is None on cold start.
+    import web.app as wa
+    wa._last_section = None
+    r = await client.get("/api/diagram/summary")
+    assert r.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_index_page(client):
+    """GET / returns the HTML frontend."""
+    r = await client.get("/")
+    assert r.status_code == 200
+    assert "CFSS Beam-Column" in r.text

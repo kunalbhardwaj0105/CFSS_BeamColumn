@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CFSS Beam-Column Analyzer</title>
+<style>
+/* ==================== RESET & BASE ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f7fa; --card: #ffffff; --primary: #2563eb; --primary-hover: #1d4ed8;
+  --accent: #059669; --danger: #dc2626; --text: #1e293b; --muted: #64748b;
+  --border: #e2e8f0; --shadow: 0 1px 3px rgba(0,0,0,.1); --radius: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+
+/* ==================== HEADER ==================== */
+.header {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  color: #fff; padding: 1.5rem 2rem; text-align: center;
+}
+.header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: .5px; }
+.header p { opacity: .85; font-size: .95rem; margin-top: .25rem; }
+
+/* ==================== LAYOUT ==================== */
+.container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+.grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* ==================== CARDS ==================== */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden;
+}
+.card-header {
+  background: #f8fafc; border-bottom: 1px solid var(--border);
+  padding: .75rem 1.25rem; font-weight: 600; font-size: .95rem; color: var(--primary);
+}
+.card-body { padding: 1.25rem; }
+
+/* ==================== FORM ==================== */
+.form-section { margin-bottom: 1rem; }
+.form-section-title {
+  font-size: .8rem; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); font-weight: 600; margin-bottom: .5rem;
+  padding-bottom: .25rem; border-bottom: 2px solid var(--border);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem .8rem; }
+.form-group { display: flex; flex-direction: column; }
+.form-group label {
+  font-size: .78rem; font-weight: 500; color: var(--muted); margin-bottom: .15rem;
+}
+.form-group input {
+  border: 1px solid var(--border); border-radius: 5px; padding: .4rem .6rem;
+  font-size: .88rem; color: var(--text); transition: border-color .2s;
+}
+.form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.form-group input.name-input { grid-column: 1 / -1; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border: none; border-radius: var(--radius); padding: .65rem 1.5rem;
+  font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s;
+}
+.btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: .75rem; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,.3); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-download {
+  background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .85rem;
+}
+.btn-download:hover { opacity: .9; }
+
+/* ==================== SPINNER ==================== */
+.spinner { display: none; text-align: center; padding: 2rem; color: var(--muted); }
+.spinner.active { display: block; }
+.spinner .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--primary); margin: 0 3px; animation: bounce .6s infinite alternate; }
+.spinner .dot:nth-child(2) { animation-delay: .2s; }
+.spinner .dot:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { to { opacity: .3; transform: translateY(-8px); } }
+
+/* ==================== ERROR ==================== */
+.error-box {
+  display: none; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius);
+  padding: .75rem 1rem; color: var(--danger); font-size: .88rem; margin-bottom: 1rem;
+}
+.error-box.active { display: block; }
+
+/* ==================== RESULTS ==================== */
+#results-area { display: none; }
+#results-area.active { display: block; }
+
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+.summary-stat {
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+  border-radius: var(--radius); padding: .75rem 1rem; text-align: center;
+  border: 1px solid var(--border);
+}
+.summary-stat .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.summary-stat .value { font-size: 1.3rem; font-weight: 700; color: var(--primary); margin-top: .15rem; }
+.summary-stat .unit { font-size: .7rem; color: var(--muted); }
+
+/* ==================== TABS ==================== */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 1rem; }
+.tab-btn {
+  background: none; border: none; padding: .6rem 1.2rem; font-size: .88rem;
+  font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all .2s;
+}
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-btn:hover { color: var(--text); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ==================== PROPERTY TABLES ==================== */
+.prop-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin-bottom: 1rem; }
+.prop-table caption {
+  text-align: left; font-weight: 600; font-size: .9rem; color: var(--primary);
+  padding: .5rem 0; border-bottom: 2px solid var(--primary);
+}
+.prop-table th, .prop-table td { padding: .4rem .6rem; text-align: left; border-bottom: 1px solid var(--border); }
+.prop-table th { font-weight: 500; color: var(--muted); width: 55%; }
+.prop-table td { font-weight: 600; font-family: 'Cascadia Code', 'Consolas', monospace; }
+.prop-table tr.starred th, .prop-table tr.starred td { color: var(--accent); }
+
+/* ==================== BUCKLING MODE CARDS ==================== */
+.mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.mode-card {
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.mode-card .mode-header {
+  background: #f8fafc; padding: .6rem 1rem; font-weight: 600; font-size: .88rem;
+  color: var(--primary); border-bottom: 1px solid var(--border);
+}
+.mode-card .mode-body { padding: .75rem 1rem; }
+.mode-card .mode-row { display: flex; justify-content: space-between; padding: .2rem 0; font-size: .83rem; }
+.mode-card .mode-row .mk { color: var(--muted); }
+.mode-card .mode-row .mv { font-weight: 600; font-family: 'Cascadia Code', 'Consolas', monospace; }
+
+/* ==================== DIAGRAMS ==================== */
+.diagram-container { text-align: center; margin: 1rem 0; }
+.diagram-container img {
+  max-width: 100%; height: auto; border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+
+/* ==================== DOWNLOADS ==================== */
+.download-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<div class="header">
+  <h1>⬡ CFSS Beam-Column Analyzer</h1>
+  <p>Cold-Formed Steel Section Analysis &bull; EN 1993-1-1 / 1-3 / 1-5</p>
+</div>
+
+<div class="container">
+<div class="grid-2">
+
+<!-- ==================== LEFT: INPUT FORM ==================== -->
+<div>
+  <div class="card" id="input-card">
+    <div class="card-header">📐 Section Inputs</div>
+    <div class="card-body">
+      <form id="analysis-form" autocomplete="off">
+        <!-- Section Name -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="inp-name">Section Name</label>
+            <input type="text" id="inp-name" value="C175x65x18" class="name-input" />
+          </div>
+        </div>
+
+        <!-- Geometry -->
+        <div class="form-section">
+          <div class="form-section-title">Geometry (mm)</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inp-h">h — Height</label>
+              <input type="number" step="any" id="inp-h" value="174.94" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-b">b — Flange width</label>
+              <input type="number" step="any" id="inp-b" value="64.79" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-lip">c — Lip depth</label>
+              <input type="number" step="any" id="inp-lip" value="17.965" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-t">t — Thickness</label>
+              <input type="number" step="any" id="inp-t" value="1.52" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-ri">r<sub>i</sub> — Corner radius</label>
+              <input type="number" step="any" id="inp-ri" value="4.2" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="inp-L">L — Length</label>
+              <input type="number" step="any" id="inp-L" value="1000.2" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Loads -->
+        <div class="form-section">
+          <div class="form-section-title">Loads</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inp-P">P — Axial (N)</label>
+              <input type="number" step="any" id="inp-P" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="inp-Mx">Mx (N·mm)</label>
+              <input type="number" step="any" id="inp-Mx" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="inp-My">My (N·mm)</label>
+              <input type="number" step="any" id="inp-My" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Material -->
+        <div class="form-section">
+          <div class="form-section-title">Material Properties</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inp-Fy">F<sub>y</sub> — Yield (MPa)</label>
+              <input type="number" step="any" id="inp-Fy" value="447.8" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-E">E — Modulus (MPa)</label>
+              <input type="number" step="any" id="inp-E" value="195706" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-nu">ν — Poisson's ratio</label>
+              <input type="number" step="any" id="inp-nu" value="0.3" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-Fu">F<sub>u</sub> — Ultimate (MPa)</label>
+              <input type="number" step="any" id="inp-Fu" value="525.4" required />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-analyze">
+          <span id="btn-text">🔬 Run Analysis</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RIGHT: RESULTS ==================== -->
+<div>
+  <!-- Error display -->
+  <div class="error-box" id="error-box"></div>
+
+  <!-- Loading spinner -->
+  <div class="spinner" id="spinner">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <p style="margin-top:.75rem">Running analysis pipeline…</p>
+  </div>
+
+  <!-- Results area -->
+  <div id="results-area">
+
+    <!-- Summary Stats -->
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-header">📊 Analysis Summary — <span id="result-name"></span></div>
+      <div class="card-body">
+        <div class="summary-cards" id="summary-cards"></div>
+        <div class="download-row">
+          <button class="btn btn-download" id="btn-xlsx" onclick="downloadXlsx()">📥 Download .xlsx Report</button>
+          <button class="btn btn-download" onclick="downloadImg('summary')">🖼 Summary PNG</button>
+          <button class="btn btn-download" onclick="downloadImg('iterations')">🖼 Iterations PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabbed Content -->
+    <div class="card">
+      <div class="card-body" style="padding:0">
+        <div class="tabs" style="padding: 0 1rem;">
+          <button class="tab-btn active" data-tab="tab-props" onclick="switchTab(this)">Properties</button>
+          <button class="tab-btn" data-tab="tab-buckling" onclick="switchTab(this)">Buckling Modes</button>
+          <button class="tab-btn" data-tab="tab-diagrams" onclick="switchTab(this)">Diagrams</button>
+        </div>
+
+        <!-- Tab: Properties -->
+        <div class="tab-panel active" id="tab-props" style="padding:1rem">
+          <div id="prop-tables"></div>
+        </div>
+
+        <!-- Tab: Buckling Modes -->
+        <div class="tab-panel" id="tab-buckling" style="padding:1rem">
+          <div class="mode-cards" id="mode-cards"></div>
+        </div>
+
+        <!-- Tab: Diagrams -->
+        <div class="tab-panel" id="tab-diagrams" style="padding:1rem">
+          <h3 style="margin-bottom:.75rem; color:var(--primary)">3-Stage Summary Diagram</h3>
+          <div class="diagram-container"><img id="img-summary" src="" alt="Summary diagram" /></div>
+          <h3 style="margin:1.5rem 0 .75rem; color:var(--primary)">5-Panel Iteration Diagram</h3>
+          <div class="diagram-container"><img id="img-iterations" src="" alt="Iteration diagram" /></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /results-area -->
+</div>
+
+</div><!-- /grid-2 -->
+</div><!-- /container -->
+
+<script>
+// ==================== DOM REFERENCES ====================
+const form        = document.getElementById('analysis-form');
+const spinner     = document.getElementById('spinner');
+const errorBox    = document.getElementById('error-box');
+const resultsArea = document.getElementById('results-area');
+const btnAnalyze  = document.getElementById('btn-analyze');
+const btnText     = document.getElementById('btn-text');
+
+// ==================== FORM SUBMISSION ====================
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.classList.remove('active');
+  resultsArea.classList.remove('active');
+  spinner.classList.add('active');
+  btnAnalyze.disabled = true;
+  btnText.textContent = '⏳ Analyzing…';
+
+  const payload = {
+    name: document.getElementById('inp-name').value,
+    h:    parseFloat(document.getElementById('inp-h').value),
+    b:    parseFloat(document.getElementById('inp-b').value),
+    lip:  parseFloat(document.getElementById('inp-lip').value),
+    t:    parseFloat(document.getElementById('inp-t').value),
+    r_i:  parseFloat(document.getElementById('inp-ri').value),
+    L:    parseFloat(document.getElementById('inp-L').value),
+    P:    parseFloat(document.getElementById('inp-P').value),
+    Mx:   parseFloat(document.getElementById('inp-Mx').value),
+    My:   parseFloat(document.getElementById('inp-My').value),
+    Fy:   parseFloat(document.getElementById('inp-Fy').value),
+    E:    parseFloat(document.getElementById('inp-E').value),
+    nu:   parseFloat(document.getElementById('inp-nu').value),
+    Fu:   parseFloat(document.getElementById('inp-Fu').value),
+  };
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    renderResults(data);
+  } catch (err) {
+    errorBox.textContent = '❌ ' + err.message;
+    errorBox.classList.add('active');
+  } finally {
+    spinner.classList.remove('active');
+    btnAnalyze.disabled = false;
+    btnText.textContent = '🔬 Run Analysis';
+  }
+});
+
+// ==================== RENDER RESULTS ====================
+function renderResults(data) {
+  document.getElementById('result-name').textContent = data.section_name;
+
+  // Summary cards
+  const s = data.summary;
+  const stats = [
+    { label: 'Gross Area Ag', value: fmt(s.Ag), unit: 'mm²' },
+    { label: 'Effective Area Aeff', value: fmt(s.Aeff), unit: 'mm²' },
+    { label: 'Compression NbRd', value: fmt(s.NbRd_kN), unit: 'kN' },
+    { label: 'Design Load Ned', value: fmt(s.Ned_kN), unit: 'kN' },
+    { label: 'Bending MbRd', value: fmt(s.MbRd_kNm), unit: 'kN·m' },
+    { label: 'Status', value: s.distortional_status, unit: '' },
+  ];
+  const sc = document.getElementById('summary-cards');
+  sc.innerHTML = stats.map(st => `
+    <div class="summary-stat">
+      <div class="label">${st.label}</div>
+      <div class="value">${st.value}</div>
+      <div class="unit">${st.unit}</div>
+    </div>
+  `).join('');
+
+  // Property tables
+  const pt = document.getElementById('prop-tables');
+  pt.innerHTML = data.groups.map(g => {
+    const rows = g.items.map(it => `
+      <tr class="${it.starred ? 'starred' : ''}">
+        <th>${it.label}</th>
+        <td>${typeof it.value === 'number' ? fmt(it.value) : it.value}</td>
+      </tr>
+    `).join('');
+    return `<table class="prop-table"><caption>${g.title}</caption><tbody>${rows}</tbody></table>`;
+  }).join('');
+
+  // Buckling mode cards
+  const mc = document.getElementById('mode-cards');
+  const modeLabels = {
+    gross: '1 · Gross Section',
+    local_iter1: '2 · Local Buckling — Iteration 1',
+    local_iter2: '3 · Local Buckling — Iteration 2',
+    local_iter3: '4 · Local Buckling — Iteration 3',
+    distortional: '5 · Distortional Buckling',
+  };
+  const modes = data.buckling_modes;
+  mc.innerHTML = Object.keys(modes).map(key => {
+    const m = modes[key];
+    const rows = Object.entries(m).map(([k, v]) => `
+      <div class="mode-row"><span class="mk">${k}</span><span class="mv">${typeof v === 'number' ? fmt(v) : v}</span></div>
+    `).join('');
+    return `<div class="mode-card"><div class="mode-header">${modeLabels[key] || key}</div><div class="mode-body">${rows}</div></div>`;
+  }).join('');
+
+  // Diagrams
+  if (data.diagrams) {
+    document.getElementById('img-summary').src    = 'data:image/png;base64,' + data.diagrams.summary_png_b64;
+    document.getElementById('img-iterations').src  = 'data:image/png;base64,' + data.diagrams.iterations_png_b64;
+  }
+
+  resultsArea.classList.add('active');
+  resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==================== HELPERS ====================
+function fmt(v) {
+  if (v === null || v === undefined || v === 'N/A') return 'N/A';
+  if (typeof v === 'string') return v;
+  return Number(v).toFixed(4);
+}
+
+function switchTab(btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(btn.dataset.tab).classList.add('active');
+}
+
+function downloadXlsx() {
+  window.open('/api/download/xlsx', '_blank');
+}
+
+function downloadImg(kind) {
+  window.open('/api/diagram/' + kind, '_blank');
+}
+</script>
+</body>
+</html>
