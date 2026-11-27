@@ -1,0 +1,15 @@
+# Core engineering, data, plotting, and PDF dependencies
+numpy
+pandas
+openpyxl
+matplotlib
+pypdf
+
+# Web API and validation dependencies
+fastapi
+uvicorn[standard]
+pydantic
+
+# Testing dependencies
+pytest
+httpx
