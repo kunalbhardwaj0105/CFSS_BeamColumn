@@ -1,0 +1,475 @@
+=== Sheet1 ===
+A2 | lbl:                           | val: Flange Width              | form: Flange Width
+B2 | lbl: Flange Width              | val: 62.79                     | form: 62.79
+C2 | lbl: Flange Width              | val: mm                        | form: mm
+E2 | lbl: mm                        | val: x1                        | form: x1
+F2 | lbl: x1                        | val: 0                         | form: 0
+G2 | lbl: x1                        | val: mm                        | form: mm
+H2 | lbl: mm                        | val: y1                        | form: y1
+K2 | lbl:                           | val: A1                        | form: A1
+L2 | lbl: A1                        | val: 123.16                    | form: =B3*B5
+M2 | lbl: A1                        | val: mm^2                      | form: mm^2
+A3 | lbl:                           | val: Web Depth                 | form: Web Depth
+B3 | lbl: Web Depth                 | val: 153.95                    | form: 153.95
+C3 | lbl: Web Depth                 | val: mm                        | form: mm
+E3 | lbl: mm                        | val: x2                        | form: x2
+F3 | lbl: x2                        | val: 31.349999999999998        | form: =((B2-(B5*2))/2)+(1.51/2)
+G3 | lbl: x2                        | val: mm                        | form: mm
+H3 | lbl: mm                        | val: y2                        | form: y2
+K3 | lbl:                           | val: A2                        | form: A2
+L3 | lbl: A2                        | val: 48.952                    | form: =((B2-(2*B5))*B5)
+M3 | lbl: A2                        | val: mm^2                      | form: mm^2
+A4 | lbl:                           | val: Lip Depth                 | form: Lip Depth
+B4 | lbl: Lip Depth                 | val: 25.37                     | form: 25.37
+C4 | lbl: Lip Depth                 | val: mm                        | form: mm
+E4 | lbl: mm                        | val: x3                        | form: x3
+F4 | lbl: x3                        | val: 61.99                     | form: =B2-B5
+G4 | lbl: x3                        | val: mm                        | form: mm
+H4 | lbl: mm                        | val: y3                        | form: y3
+K4 | lbl:                           | val: A3                        | form: A3
+L4 | lbl: A3                        | val: 20.296000000000003        | form: =B4*B5
+M4 | lbl: A3                        | val: mm^2                      | form: mm^2
+A5 | lbl:                           | val: Thickness                 | form: Thickness
+B5 | lbl: Thickness                 | val: 0.8                       | form: 0.8
+C5 | lbl: Thickness                 | val: mm                        | form: mm
+E5 | lbl: mm                        | val: x4                        | form: x4
+F5 | lbl: x4                        | val: 61.99                     | form: =F4
+G5 | lbl: x4                        | val: mm                        | form: mm
+H5 | lbl: mm                        | val: y4                        | form: y4
+K5 | lbl:                           | val: A4                        | form: A4
+L5 | lbl: A4                        | val: 20.296000000000003        | form: =L4
+M5 | lbl: A4                        | val: mm^2                      | form: mm^2
+A6 | lbl:                           | val: fy                        | form: fy
+B6 | lbl: fy                        | val: 242                       | form: 242
+C6 | lbl: fy                        | val: Mpa                       | form: Mpa
+E6 | lbl: Mpa                       | val: x5                        | form: x5
+F6 | lbl: x5                        | val: 31.349999999999998        | form: =F3
+G6 | lbl: x5                        | val: mm                        | form: mm
+H6 | lbl: mm                        | val: y5                        | form: y5
+K6 | lbl:                           | val: A5                        | form: A5
+L6 | lbl: A5                        | val: 48.952                    | form: =L3
+M6 | lbl: A5                        | val: mm^2                      | form: mm^2
+A7 | lbl:                           | val: P                         | form: P
+B7 | lbl: P                         | val: 1                         | form: 1
+C7 | lbl: P                         | val: N                         | form: N
+Q7 | lbl:                           | val: 70.38                     | form: 70.38
+R7 | lbl:                           | val: 64.27                     | form: 64.27
+T7 | lbl:                           | val: 60                        | form: 60
+A8 | lbl:                           | val: E                         | form: E
+B8 | lbl: E                         | val: 208000                    | form: =2.08*10^5
+C8 | lbl: E                         | val: MPa                       | form: MPa
+Q8 | lbl:                           | val: 145.41                    | form: 145.41
+R8 | lbl:                           | val: 174.94                    | form: 174.94
+T8 | lbl:                           | val: 105                       | form: 105
+A9 | lbl:                           | val: v                         | form: v
+B9 | lbl: v                         | val: 0.3                       | form: 0.3
+Q9 | lbl:                           | val: 25.88                     | form: 25.88
+R9 | lbl:                           | val: 17.96                     | form: 17.96
+T9 | lbl:                           | val: 15                        | form: 15
+A10 | lbl:                           | val: Centroid                  | form: Centroid
+B10 | lbl: Centroid                  | val: 21.21423762497325         | form: =((B2-B5)^2+2*(B2-B5)*(B4-B5/2))/((B3-B5)+2*(B2-B5)+2*(B4-B5/2))
+C10 | lbl: Centroid                  | val: mm                        | form: mm
+D10 | lbl: mm                        | val: Y                         | form: Y
+E10 | lbl: Y                         | val: 76.57499999999999         | form: =(B3-B5)/2
+F10 | lbl: Y                         | val: Ixx                       | form: Ixx
+G10 | lbl: Ixx                       | val: 987242.8220159332         | form: =B5*((B3-B5)^3/12+(B2-B5)*(B3-B5)^2/2+(B4-B5/2)^3/6+(B4-B5/2)*((B3-B5)-(B4-B5/2))^2/2)
+H10 | lbl: Ixx                       | val: Iyy                       | form: Iyy
+I10 | lbl: Iyy                       | val: 162816.04315705475        | form: =B5*((2/3)*(B2-B5)^3+2*(B4-B5/2)*(B2-B5)^2)-B5*((B3-B5)+2*(B2-B5)+2*(B4-B5/2))*B10^2
+Q10 | lbl:                           | val: 1.54                      | form: 1.54
+R10 | lbl:                           | val: 1.51                      | form: 1.51
+T10 | lbl:                           | val: 0.4                       | form: 0.4
+A11 | lbl:                           | val: epsilon                   | form: epsilon
+B11 | lbl: epsilon                   | val: 0.9854310631217637        | form: =((235)/(B6))^0.5
+A12 | lbl:                           | val: Ag                        | form: Ag
+B12 | lbl: Ag                        | val: 261.65599999999995        | form: =SUM(L2:L6)
+A13 | lbl:                           | val: r1                        | form: r1
+B13 | lbl: r1                        | val: 0                         | form: 0
+A15 | lbl:                           | val: After Iteration 1         | form: After Iteration 1
+E15 | lbl:                           | val: x1                        | form: x1
+F15 | lbl: x1                        | val: 0                         | form: 0
+G15 | lbl: x1                        | val: mm                        | form: mm
+K15 | lbl:                           | val: A1                        | form: A1
+L15 | lbl: A1                        | val: 33.51816540920823         | form: =B5*Sheet3!C22
+M15 | lbl: A1                        | val: mm^2                      | form: mm^2
+O15 | lbl: mm^2                      | val: I1                        | form: I1
+P15 | lbl: I1                        | val: 4903.198770917484         | form: =((Sheet3!C22^3)*Sheet1!B5)/12
+S15 | lbl:                           | val: 174.94                    | form: 174.94
+T15 | lbl:                           | val: 64.27                     | form: 64.27
+U15 | lbl:                           | val: 1.51                      | form: 1.51
+V15 | lbl:                           | val: 17.96                     | form: 17.96
+E16 | lbl:                           | val: x2                        | form: x2
+F16 | lbl: x2                        | val: 9.415520443914195         | form: =((Sheet3!E21/2))
+G16 | lbl: x2                        | val: mm                        | form: mm
+K16 | lbl:                           | val: A2                        | form: A2
+L16 | lbl: A2                        | val: 30.129665420525427        | form: =B5*Sheet3!C21
+M16 | lbl: A2                        | val: mm^2                      | form: mm^2
+O16 | lbl: mm^2                      | val: I2                        | form: I2
+P16 | lbl: I2                        | val: 0.8034577445473449        | form: =((Sheet3!E21)*Sheet1!B5^3)/12
+A17 | lbl:                           | val: Centroid                  | form: Centroid
+B17 | lbl: Centroid                  | val: 25.029427544965696        | form: <openpyxl.worksheet.formula.ArrayFormula object at 0x000001F6D4105BE0>
+C17 | lbl: Centroid                  | val: mm                        | form: mm
+E17 | lbl: mm                        | val: x3                        | form: x3
+F17 | lbl: x3                        | val: 52.574479556085805        | form: =(Sheet3!C7-(Sheet3!E21/2))
+G17 | lbl: x3                        | val: mm                        | form: mm
+K17 | lbl:                           | val: A3                        | form: A3
+L17 | lbl: A3                        | val: 33.51816540920823         | form: =B5*Sheet3!C22
+M17 | lbl: A3                        | val: mm^2                      | form: mm^2
+O17 | lbl: mm^2                      | val: I3                        | form: I3
+P17 | lbl: I3                        | val: 0.8034577445473449        | form: =((Sheet3!E21)*Sheet1!B5^3)/12
+E18 | lbl:                           | val: x4                        | form: x4
+F18 | lbl: x4                        | val: 61.99                     | form: =B2-B5
+G18 | lbl: x4                        | val: mm                        | form: mm
+K18 | lbl:                           | val: A4                        | form: A4
+L18 | lbl: A4                        | val: 10.446880398499886        | form: =B5*Sheet3!C23
+M18 | lbl: A4                        | val: mm^2                      | form: mm^2
+O18 | lbl: mm^2                      | val: I4                        | form: I4
+P18 | lbl: I4                        | val: 148.4563053667552         | form: =((Sheet3!C23^3)*Sheet1!B5)/12
+R18 | lbl:                           | val: Ieff                      | form: Ieff
+S18 | lbl: Ieff                      | val: 281031.852510635          | form: =P15+(L15*F15^2)+P16+(L16*F16^2)+P17+(L17*F17^2)+P18+(L18*F18^2)+P19+(L19*F19^2)+P20+(L20*F20^2)+P21+(L21*F21^2)+P22+(L22*F22^2)
+A19 | lbl:                           | val: e                         | form: e
+B19 | lbl: e                         | val: 3.815189919992445         | form: =B17-B10
+C19 | lbl: e                         | val: mm                        | form: mm
+E19 | lbl: mm                        | val: x5                        | form: x5
+F19 | lbl: x5                        | val: 61.99                     | form: =F18
+G19 | lbl: x5                        | val: mm                        | form: mm
+K19 | lbl:                           | val: A5                        | form: A5
+L19 | lbl: A5                        | val: 10.446880398499886        | form: =L18
+M19 | lbl: A5                        | val: mm^2                      | form: mm^2
+O19 | lbl: mm^2                      | val: I5                        | form: I5
+P19 | lbl: I5                        | val: 148.4563053667552         | form: =P18
+E20 | lbl:                           | val: x6                        | form: x6
+F20 | lbl: x6                        | val: 52.574479556085805        | form: =(Sheet3!C7-(Sheet3!E21/2))
+G20 | lbl: x6                        | val: mm                        | form: mm
+K20 | lbl:                           | val: A6                        | form: A6
+L20 | lbl: A6                        | val: 33.51816540920823         | form: =L17
+M20 | lbl: A6                        | val: mm^2                      | form: mm^2
+O20 | lbl: mm^2                      | val: I6                        | form: I6
+P20 | lbl: I6                        | val: 0.8034577445473449        | form: =P17
+A21 | lbl:                           | val: epsilon                   | form: epsilon
+B21 | lbl: epsilon                   | val: 0.9854310631217637        | form: =(235/B6)^0.5
+E21 | lbl:                           | val: x7                        | form: x7
+F21 | lbl: x7                        | val: 9.415520443914195         | form: =F16
+G21 | lbl: x7                        | val: mm                        | form: mm
+K21 | lbl:                           | val: A7                        | form: A7
+L21 | lbl: A7                        | val: 30.129665420525427        | form: =L16
+M21 | lbl: A7                        | val: mm^2                      | form: mm^2
+O21 | lbl: mm^2                      | val: I7                        | form: I7
+P21 | lbl: I7                        | val: 0.8034577445473449        | form: =P16
+E22 | lbl:                           | val: x8                        | form: x8
+F22 | lbl: x8                        | val: 0                         | form: 0
+G22 | lbl: x8                        | val: mm                        | form: mm
+K22 | lbl:                           | val: A8                        | form: A8
+L22 | lbl: A8                        | val: 33.51816540920823         | form: =L15
+M22 | lbl: A8                        | val: mm^2                      | form: mm^2
+O22 | lbl: mm^2                      | val: I8                        | form: I8
+P22 | lbl: I8                        | val: 4903.198770917484         | form: =P15
+A24 | lbl:                           | val: After Iteration 2         | form: After Iteration 2
+E24 | lbl:                           | val: x1                        | form: x1
+F24 | lbl: x1                        | val: 0                         | form: 0
+G24 | lbl: x1                        | val: mm                        | form: mm
+K24 | lbl:                           | val: A1                        | form: A1
+L24 | lbl: A1                        | val: 33.51816540920823         | form: =B5*Sheet3!C22
+M24 | lbl: A1                        | val: mm^2                      | form: mm^2
+O24 | lbl: mm^2                      | val: I1                        | form: I1
+P24 | lbl: I1                        | val: 4903.198770917484         | form: =((Sheet3!C22^3)*Sheet1!B5)/12
+E25 | lbl:                           | val: x2                        | form: x2
+F25 | lbl: x2                        | val: 8.274148948363093         | form: =Sheet3!H21/2
+G25 | lbl: x2                        | val: mm                        | form: mm
+K25 | lbl:                           | val: A2                        | form: A2
+L25 | lbl: A2                        | val: 13.23863831738095         | form: =B5*Sheet3!H21
+M25 | lbl: A2                        | val: mm^2                      | form: mm^2
+O25 | lbl: mm^2                      | val: I2                        | form: I2
+P25 | lbl: I2                        | val: 0.680689191167038         | form: =((Sheet3!M21)*Sheet1!B5^3)/12
+A26 | lbl:                           | val: Centroid                  | form: Centroid
+B26 | lbl: Centroid                  | val: 21.14163415492867         | form: <openpyxl.worksheet.formula.ArrayFormula object at 0x000001F6D425A850>
+E26 | lbl:                           | val: x3                        | form: x3
+F26 | lbl: x3                        | val: 53.163144787245876        | form: =Sheet3!C7-(Sheet3!H22/2)
+G26 | lbl: x3                        | val: mm                        | form: mm
+K26 | lbl:                           | val: A3                        | form: A3
+L26 | lbl: A3                        | val: 14.122968340406599        | form: =B5*Sheet3!H22
+M26 | lbl: A3                        | val: mm^2                      | form: mm^2
+O26 | lbl: mm^2                      | val: I3                        | form: I3
+P26 | lbl: I3                        | val: 0.7238933364104079        | form: =((Sheet3!M22)*Sheet1!B5^3)/12
+E27 | lbl:                           | val: x4                        | form: x4
+F27 | lbl: x4                        | val: 61.99                     | form: =B2-B5
+G27 | lbl: x4                        | val: mm                        | form: mm
+K27 | lbl:                           | val: A4                        | form: A4
+L27 | lbl: A4                        | val: 10.446880398499886        | form: =B5*Sheet3!C23
+M27 | lbl: A4                        | val: mm^2                      | form: mm^2
+O27 | lbl: mm^2                      | val: I4                        | form: I4
+P27 | lbl: I4                        | val: 148.4563053667552         | form: =((Sheet3!C23^3)*Sheet1!B5)/12
+R27 | lbl:                           | val: Ieff                      | form: Ieff
+S27 | lbl: Ieff                      | val: 172040.55953593546        | form: =P24+(L24*F24^2)+P25+(L25*F25^2)+P26+(L26*F26^2)+P27+(L27*F27^2)+P28+(L28*F28^2)+P29+(L29*F29^2)+P30+(L30*F30^2)+P31+(L31*F31^2)
+A28 | lbl:                           | val: e                         | form: e
+B28 | lbl: e                         | val: -0.07260347004458012      | form: =B26-B10
+E28 | lbl:                           | val: x5                        | form: x5
+F28 | lbl: x5                        | val: 61.99                     | form: =B2-B5
+G28 | lbl: x5                        | val: mm                        | form: mm
+K28 | lbl:                           | val: A5                        | form: A5
+L28 | lbl: A5                        | val: 10.446880398499886        | form: =L27
+M28 | lbl: A5                        | val: mm^2                      | form: mm^2
+O28 | lbl: mm^2                      | val: I5                        | form: I5
+P28 | lbl: I5                        | val: 148.4563053667552         | form: =P27
+E29 | lbl:                           | val: x6                        | form: x6
+F29 | lbl: x6                        | val: 53.163144787245876        | form: =F26
+G29 | lbl: x6                        | val: mm                        | form: mm
+K29 | lbl:                           | val: A6                        | form: A6
+L29 | lbl: A6                        | val: 14.122968340406599        | form: =L26
+M29 | lbl: A6                        | val: mm^2                      | form: mm^2
+O29 | lbl: mm^2                      | val: I6                        | form: I6
+P29 | lbl: I6                        | val: 0.7238933364104079        | form: =P26
+A30 | lbl:                           | val: epsilon                   | form: epsilon
+B30 | lbl: epsilon                   | val: 0.9854310631217637        | form: =(235/B6)^0.5
+E30 | lbl:                           | val: x7                        | form: x7
+F30 | lbl: x7                        | val: 8.274148948363093         | form: =F25
+G30 | lbl: x7                        | val: mm                        | form: mm
+K30 | lbl:                           | val: A7                        | form: A7
+L30 | lbl: A7                        | val: 13.23863831738095         | form: =L25
+M30 | lbl: A7                        | val: mm^2                      | form: mm^2
+O30 | lbl: mm^2                      | val: I7                        | form: I7
+P30 | lbl: I7                        | val: 0.680689191167038         | form: =P25
+E31 | lbl:                           | val: x8                        | form: x8
+F31 | lbl: x8                        | val: 0                         | form: 0
+G31 | lbl: x8                        | val: mm                        | form: mm
+K31 | lbl:                           | val: A8                        | form: A8
+L31 | lbl: A8                        | val: 33.51816540920823         | form: =L24
+M31 | lbl: A8                        | val: mm^2                      | form: mm^2
+O31 | lbl: mm^2                      | val: I8                        | form: I8
+P31 | lbl: I8                        | val: 4903.198770917484         | form: =P24
+=== Sheet3 ===
+B1 | lbl:                           | val: Local Buckling            | form: Local Buckling
+R1 | lbl:                           | val: Distortion Buckling       | form: Distortion Buckling
+Y1 | lbl:                           | val: g                         | form: g
+Z1 | lbl: g                         | val: 135200                    | form: =Sheet1!B8/2*(1+Sheet1!B9)
+AE1 | lbl:                           | val: Flexural Buckling         | form: Flexural Buckling
+B2 | lbl:                           | val: Ag                        | form: Ag
+C2 | lbl: Ag                        | val: 264.216                   | form: =Sheet1!B5*(Sheet1!B2*2+Sheet1!B3+Sheet1!B4*2)-(PI()/2*Sheet1!B13*Sheet1!B5)
+Y2 | lbl:                           | val: It                        | form: It
+Z2 | lbl: It                        | val: 55.819946666666674        | form: =(((Sheet1!B2+Sheet1!B4)*2+Sheet1!B3)-4*Sheet1!B5)/3*Sheet1!B5^3
+Y3 | lbl:                           | val: Ag                        | form: Ag
+Z3 | lbl: Ag                        | val: 90.82350749601866         | form: =R24
+AE3 | lbl:                           | val: Izz                       | form: Izz
+AF3 | lbl: Izz                       | val: 987242.8220159332         | form: =Z7
+Y4 | lbl:                           | val: Lt                        | form: Lt
+Z4 | lbl: Lt                        | val: 1828.8                    | form: 1828.8
+AE4 | lbl:                           | val: Ncr                       | form: Ncr
+AF4 | lbl: Ncr                       | val: 99937.35485197228         | form: =AC14
+B5 | lbl:                           | val: ITERATION 1               | form: ITERATION 1
+G5 | lbl:                           | val: ITERATION 2               | form: ITERATION 2
+L5 | lbl:                           | val: ITERATION 3               | form: ITERATION 3
+Y5 | lbl:                           | val: Lt_eff                    | form: Lt_eff
+Z5 | lbl: Lt_eff                    | val: 914.4                     | form: =Z4/2
+AE5 | lbl:                           | val: lqambda-                  | form: lqambda-
+AF5 | lbl: lqambda-                  | val: 0.46896765776586913       | form: =SQRT(R24*Sheet1!B6/AF4)
+Y6 | lbl:                           | val: Iw                        | form: Iw
+Z6 | lbl: Iw                        | val: 931235862.338944          | form: =Sheet1!B5*C8^3*(-Z13)^2/12+Sheet1!B5*C7*C8^2*(3*(-Z13)^2-3*C7*(-Z13)+C7^2)/6+2*Sheet1!B5*C9*(3*((-Z13-C7)*C8/2)^2-1.5*C8*C9*((-Z13)^2-C7^2)+C9^2*((-Z13+C7)^2))/3
+AE6 | lbl:                           | val: phi                       | form: phi
+AF6 | lbl: phi                       | val: 0.6758624081678406        | form: =0.5*(1+0.49*(AF5-0.2)+AF5^2)
+B7 | lbl:                           | val: b̄_flange                 | form: b̄_flange
+C7 | lbl: b̄_flange                 | val: 61.99                     | form: =Sheet1!B2-(2*Sheet1!B13+Sheet1!B5)
+D7 | lbl: b̄_flange                 | val: bp                        | form: bp
+E7 | lbl: bp                        | val: 61.99                     | form: =(Sheet1!B2-2*((Sheet1!B13*(1-0.707107))+(Sheet1!B5/2)))
+G7 | lbl:                           | val: b̄_flange                 | form: b̄_flange
+H7 | lbl: b̄_flange                 | val: 37.66208177565678         | form: =C21
+L7 | lbl:                           | val: b̄_flange                 | form: b̄_flange
+M7 | lbl: b̄_flange                 | val: 34.202008322234434        | form: =H19
+Q7 | lbl:                           | val:     lip                   | form:     lip
+R7 | lbl:     lip                   | val: 1.6025105224209866        | form: =(Sheet1!B4/Sheet1!B5)/(28.4*Sheet1!B11*(0.5^0.5))
+Y7 | lbl:                           | val: Ixx                       | form: Ixx
+Z7 | lbl: Ixx                       | val: 987242.8220159332         | form: =Sheet1!G10
+AE7 | lbl:                           | val: shi                       | form: shi
+AF7 | lbl: shi                       | val: 0.8601822234844179        | form: =1/(AF6+SQRT(AF6^2-AF5^2))
+B8 | lbl:                           | val: b̄_web                    | form: b̄_web
+C8 | lbl: b̄_web                    | val: 153.14999999999998        | form: =Sheet1!B3-(2*Sheet1!B13+Sheet1!B5)
+G8 | lbl:                           | val: b̄_web                    | form: b̄_web
+H8 | lbl: b̄_web                    | val: 41.897706761510285        | form: =C22
+L8 | lbl:                           | val: b̄_web                    | form: b̄_web
+M8 | lbl: b̄_web                    | val: 41.897706761510285        | form: =H8
+Q8 | lbl:                           | val:    lip                    | form:    lip
+R8 | lbl:    lip                    | val: 0.5383524151357194        | form: =IF(R7<=0.673,1,MIN(1,(R7-(0.055*4))/R7^2))
+Y8 | lbl:                           | val: Izz                       | form: Izz
+Z8 | lbl: Izz                       | val: 162816.04315705475        | form: =Sheet1!I10
+AB8 | lbl:                           | val: Ncr,T                     | form: Ncr,T
+AC8 | lbl: Ncr,T                     | val: 147594.26038821557        | form: =((1/Z19)*(((Z1*Z2)+(PI()^2*Sheet1!B8*Z6)/Z5^2)))
+AE8 | lbl:                           | val: Nbrd                      | form: Nbrd
+AF8 | lbl: Nbrd                      | val: 18906.193522664125        | form: =AF7*R24*Sheet1!B6
+B9 | lbl:                           | val: b̄_lip                    | form: b̄_lip
+C9 | lbl: b̄_lip                    | val: 24.970000000000002        | form: =(Sheet1!B4-((Sheet1!B13*(1-0.707107))+(Sheet1!B5/2)))
+G9 | lbl:                           | val: b̄_lip                    | form: b̄_lip
+H9 | lbl: b̄_lip                    | val: 13.058600498124855        | form: =C23
+L9 | lbl:                           | val: b̄_lip                    | form: b̄_lip
+M9 | lbl: b̄_lip                    | val: 13.058600498124855        | form: =H9
+Q9 | lbl:                           | val: ceff_lip                  | form: ceff_lip
+R9 | lbl: ceff_lip                  | val: 13.442659805938915        | form: =C9*R8
+Y9 | lbl:                           | val: iy^2                      | form: iy^2
+Z9 | lbl: iy^2                      | val: 1792.6641201804714        | form: =Z8/Z3
+AB9 | lbl:                           | val: Ncr,y                     | form: Ncr,y
+AC9 | lbl: Ncr,y                     | val: 99937.35485197228         | form: =PI()^2*Sheet1!B8*Z8/Z4^2
+AE9 | lbl:                           | val: Ieff                      | form: Ieff
+AF9 | lbl: Ieff                      | val: 172040.55953593546        | form: =Sheet1!S27
+G11 | lbl:                           | val: sigma1                    | form: sigma1
+H11 | lbl: sigma1                    | val: 0.009970662887199376      | form: =((Sheet1!B7/C30)+(((C7-J11)*Sheet1!B10)/Sheet1!G10))
+I11 | lbl: sigma1                    | val: EN                        | form: EN
+J11 | lbl: EN                        | val: 3.815189919992445         | form: =Sheet1!B17-Sheet1!B10
+L11 | lbl:                           | val: sigma1                    | form: sigma1
+M11 | lbl: sigma1                    | val: 0.01049345542548044       | form: =((Sheet1!B7/H24)+(((C7-ABS(O11))*Sheet1!B10)/Sheet1!G10))
+N11 | lbl: sigma1                    | val: EN                        | form: EN
+O11 | lbl: EN                        | val: 0.07260347004458012       | form: =ABS(Sheet1!B26-Sheet1!B10)
+G12 | lbl:                           | val: sigma2                    | form: sigma2
+H12 | lbl: sigma2                    | val: 0.008638598919707833      | form: =((Sheet1!B7/C30)-(((J11)*Sheet1!B10)/Sheet1!G10))
+I12 | lbl: sigma2                    | val: pshi                      | form: pshi
+J12 | lbl: pshi                      | val: 0.8664016643064238        | form: =H12/H11
+L12 | lbl:                           | val: sigma2                    | form: sigma2
+M12 | lbl: sigma2                    | val: 0.009161391457988896      | form: =((Sheet1!B7/H24)-((ABS(O11)*Sheet1!B10)/Sheet1!G10))
+N12 | lbl: sigma2                    | val: pshi                      | form: pshi
+O12 | lbl: pshi                      | val: 0.8730576427420661        | form: =M12/M11
+Q12 | lbl:                           | val: beff_flange               | form: beff_flange
+R12 | lbl: beff_flange               | val: 32.91990299009638         | form: =M19
+Y12 | lbl:                           | val: iz^2                      | form: iz^2
+Z12 | lbl: iz^2                      | val: 10869.90416065147         | form: =(Z7/Z3)
+AB12 | lbl:                           | val: Ncr,z                     | form: Ncr,z
+AC12 | lbl: Ncr,z                     | val: 605974.9046578757         | form: =(PI()^2*Sheet1!B8*Z7)/(Z4^2)
+AE12 | lbl:                           | val: yeff                      | form: yeff
+AF12 | lbl: yeff                      | val: 21.14163415492867         | form: =Sheet1!B26
+B13 | lbl:                           | val:     flange                | form:     flange
+C13 | lbl:     flange                | val: 1.3843855753583107        | form: =(C7/Sheet1!B5)/(28.4*Sheet1!B11*2)
+G13 | lbl:                           | val:     flange                | form:     flange
+H13 | lbl:     flange                | val: 0.8132163286929222        | form: =(H7/Sheet1!B5)/(28.4*Sheet1!B11*SQRT(J13))
+I13 | lbl:     flange                | val: Ksigma                    | form: Ksigma
+J13 | lbl: Ksigma                    | val: 4.278852472697945         | form: =IF(J12>=1,4,IF(J12>0,8.2/(1.05+J12),IF(J12=0,7.81,IF(J12>-1,7.81-6.29*J12+9.78*J12^2,IF(J12-1,23.9,5.98*(1-J12)^2)))))
+L13 | lbl:                           | val:     flange                | form:     flange
+M13 | lbl:     flange                | val: 0.7397862550949081        | form: =(M7/Sheet1!B5)/(28.4*Sheet1!B11*SQRT(O13))
+N13 | lbl:     flange                | val: Ksigma                    | form: Ksigma
+O13 | lbl: Ksigma                    | val: 4.264042750329476         | form: =IF(O12>=1,4,IF(O12>0,8.2/(1.05+O12),IF(O12=0,7.81,IF(O12>-1,7.81-6.29*O12+9.78*O12^2,IF(O12-1,23.9,5.98*(1-O12)^2)))))
+T13 | lbl:                           | val: Is                        | form: Is
+U13 | lbl: Is                        | val: 833.4958359648979         | form: =((E21^3*Sheet1!B5)/12)+(Sheet1!B5*R12*(R15^2)+(Sheet1!B5^3*R9)/12+(Sheet1!B5*R9*((R9+Sheet1!B5)/2-R15)^2))
+Y13 | lbl:                           | val: Xs                        | form: Xs
+Z13 | lbl: Xs                        | val: -32.447803415603325       | form: =-(Sheet1!B5*C7/(12*Z7))*(3*C7*C8^2+6*C9*C8^2-8*C9^3)
+AB13 | lbl:                           | val: Ncr,TF                    | form: Ncr,TF
+AC13 | lbl: Ncr,TF                    | val: 139823.62404706635        | form: =(AC12/(2*Z20))*(1+(AC8/AC12)-SQRT((1+(AC8/AC12))^2-4*Z20*(AC8/AC12)))
+AE13 | lbl:                           | val: weff                      | form: weff
+AF13 | lbl: weff                      | val: 8137.524198706668         | form: =AF9/AF12
+B14 | lbl:                           | val:     web                   | form:     web
+C14 | lbl:     web                   | val: 3.4202073054706448        | form: =(C8/Sheet1!B5)/(28.4*Sheet1!B11*2)
+Q14 | lbl:                           | val: As                        | form: As
+R14 | lbl: As                        | val: 37.09005023682824         | form: =(R9+R12)*Sheet1!B5+(PI()/2*Sheet1!B13*Sheet1!B5)
+T14 | lbl:                           | val: A1                        | form: A1
+U14 | lbl: A1                        | val: 26.33592239207711         | form: =R12*Sheet1!B5
+V14 | lbl: A1                        | val: x1                        | form: x1
+W14 | lbl: x1                        | val: 0                         | form: 0
+Y14 | lbl:                           | val: Xcg                       | form: Xcg
+Z14 | lbl: Xcg                       | val: 21.21423762497325         | form: =Sheet1!B10
+AC14 | lbl:                           | val: 99937.35485197228         | form: =MIN(AC8:AC13)
+AE14 | lbl:                           | val: Mcrd                      | form: Mcrd
+AF14 | lbl: Mcrd                      | val: 1969280.8560870138        | form: =AF13*Sheet1!B6
+B15 | lbl:                           | val:     lip                   | form:     lip
+C15 | lbl:     lip                   | val: 1.70078626267128          | form: =(C9/Sheet1!B5)/(28.4*Sheet1!B11*(0.43^0.5))
+Q15 | lbl:                           | val: Cent_a-a                  | form: Cent_a-a
+R15 | lbl: Cent_a-a                  | val: 1.9488256446606385        | form: =((U14*W14)+(U15*W15))/(SUM(U14:U15))
+T15 | lbl:                           | val: A2                        | form: A2
+U15 | lbl: A2                        | val: 10.754127844751132        | form: =R9*Sheet1!B5
+V15 | lbl: A2                        | val: x2                        | form: x2
+W15 | lbl: x2                        | val: 6.721329902969457         | form: =R9/2
+Y15 | lbl:                           | val: Zs                        | form: Zs
+Z15 | lbl: Zs                        | val: 76.57499999999999         | form: =Sheet1!E10
+AC15 | lbl:                           | val: 8.451068504630863         | form: =447*AF8*10^-6
+AE15 | lbl:                           | val: ned                       | form: ned
+AF15 | lbl: ned                       | val: 18288.61506577708         | form: =(1/((1/AF8)^0.8+(1/AI20)^0.8))^1.25
+AH15 | lbl:                           | val: Mcr                       | form: Mcr
+AI15 | lbl: Mcr                       | val: 7603963.0719557395        | form: =(PI()/Z4)*SQRT((Sheet1!B8*Z8*Z1*Z2)+((3.14*Sheet1!B8/Z4)^2*Z6*Z8))
+Q16 | lbl:                           | val: Cent_a-a                  | form: Cent_a-a
+R16 | lbl: Cent_a-a                  | val: 11.687447236739374        | form: =(U14*(R12/2))/SUM(U14:U15)
+Y16 | lbl:                           | val: Zcg                       | form: Zcg
+Z16 | lbl: Zcg                       | val: 76.57499999999999         | form: =Sheet1!E10
+AE16 | lbl:                           | val: Pu,FEA                    | form: Pu,FEA
+AF16 | lbl: Pu,FEA                    | val: 15300.2                   | form: 15300.2
+AH16 | lbl:                           | val: Lambda_lt                 | form: Lambda_lt
+AI16 | lbl: Lambda_lt                 | val: 0.5089016160118982        | form: =SQRT(AF13*Sheet1!B6/AI15)
+B17 | lbl:                           | val:    flange                 | form:    flange
+C17 | lbl:    flange                 | val: 0.6075509239499399        | form: =IF(C13<=0.673,1,MIN(1,(C13-(0.055*4))/C13^2))
+G17 | lbl:                           | val:    flange                 | form:    flange
+H17 | lbl:    flange                 | val: 0.9081284599711428        | form: =IF(H13<=0.673,1,MIN(1,(H13-(0.055*(3+J12)))/H13^2))
+L17 | lbl:                           | val:    flange                 | form:    flange
+M17 | lbl:    flange                 | val: 0.9625137412967483        | form: =IF(M13<=0.673,1,MIN(1,(M13-(0.055*(3+O12)))/M13^2))
+Q17 | lbl:                           | val: b1                        | form: b1
+R17 | lbl: b1                        | val: 50.30255276326063         | form: =C7-R16
+Y17 | lbl:                           | val: Yo                        | form: Yo
+Z17 | lbl: Yo                        | val: -53.662041040576575       | form: =Z13-Z14
+AE17 | lbl:                           | val: difference                | form: difference
+AF17 | lbl: difference                | val: -0.19531869294369228      | form: =(AF16-AF15)/AF16
+AH17 | lbl: hold                      | val: xlt                       | form: xlt
+AI17 | lbl: xlt                       | val: hold                      | form: =IF(AI16<=0.2,1,"hold")
+B18 | lbl:                           | val:    web                    | form:    web
+C18 | lbl:    web                    | val: 0.27357301182834015       | form: =IF(C14<=0.673,1,MIN(1,(C14-(0.055*4))/C14^2))
+Q18 | lbl:                           | val: K                         | form: K
+R18 | lbl: K                         | val: 0.04111440353085569       | form: =((Sheet1!B8*Sheet1!B5^3)/(4*(1-Sheet1!B9^2))*(1/(R17^2*Sheet1!B3+R17^3+(0.5*R17^2*Sheet1!B3))))
+Y18 | lbl:                           | val: Zo                        | form: Zo
+Z18 | lbl: Zo                        | val: 0                         | form: =Z15-Z16
+AE18 | lbl:                           | val: Pnl                       | form: Pnl
+AF18 | lbl: Pnl                       | val: 18047.6                   | form: 18047.6
+AH18 | lbl:                           | val: philt                     | form: philt 
+AI18 | lbl: philt                     | val: 0.6820037021117835        | form: =0.5*(1+0.34*(AI16-0.2)+AI16^2)
+B19 | lbl:                           | val:    lip                    | form:    lip
+C19 | lbl:    lip                    | val: 0.5229715858279878        | form: =IF(C15<=0.748,1,MIN(1,(C15-0.188)/C15^2))
+G19 | lbl:                           | val: beff_flange               | form: beff_flange
+H19 | lbl: beff_flange               | val: 34.202008322234434        | form: =H7*H17
+L19 | lbl:                           | val: beff_flange               | form: beff_flange
+M19 | lbl: beff_flange               | val: 32.91990299009638         | form: =M7*M17
+Q19 | lbl:                           | val: sigma_crs                 | form: sigma_crs
+R19 | lbl: sigma_crs                 | val: 143.96368540876603        | form: =2*SQRT(R18*Sheet1!B8*U13)/R14
+Y19 | lbl:                           | val: io^2                      | form: io^2
+Z19 | lbl: io^2                      | val: 15542.182929472465        | form: =Z9+Z12+Z17^2+Z18^2
+AE19 | lbl:                           | val: difference                | form: difference
+AH19 | lbl:                           | val: Xlt                       | form: Xlt
+AI19 | lbl: Xlt                       | val: 0.8802513480614644        | form: =1/(AI18+SQRT(AI18^2-AI16^2))
+Q20 | lbl:                           | val: Lambda-d                  | form: Lambda-d
+R20 | lbl: Lambda-d                  | val: 1.2965259244591423        | form: =SQRT(Sheet1!B6/R19)
+Y20 | lbl:                           | val: beta                      | form: beta
+Z20 | lbl: beta                      | val: 0.8147226382736787        | form: =1-(Z17^2/Z19)
+AH20 | lbl:                           | val: Mbrd                      | form: Mbrd
+AI20 | lbl: Mbrd                      | val: 1733462.1282822285        | form: =AI19*AF13*Sheet1!B6
+B21 | lbl:                           | val: beff_flange               | form: beff_flange
+C21 | lbl: beff_flange               | val: 37.66208177565678         | form: =C7*C17
+D21 | lbl: beff_flange               | val: beff1=beff2               | form: beff1=beff2
+E21 | lbl: beff1=beff2               | val: 18.83104088782839         | form: =IF(C21=C7, C21, C21/2)
+G21 | lbl:                           | val: be1                       | form: be1
+H21 | lbl: be1                       | val: 16.548297896726186        | form: =IF(J12=1,0.5*H19,IF(J12>=0,(2/(5-J12))*H19,0.4*H19))
+L21 | lbl:                           | val: be1                       | form: be1
+M21 | lbl: be1                       | val: 15.953652917977449        | form: =IF(O12=1,0.5*M19,IF(O12>=0,(2/(5-O12))*M19,0.4*M19))
+Q21 | lbl:                           | val: Xi-d                      | form: Xi-d
+R21 | lbl: Xi-d                      | val: 0.5326117566160401        | form: =IF(R20<=0.65,1,IF(R20<1.38,1.47-0.723*R20,0.66/R20))
+Y21 | lbl:                           | val: alpha(class b)            | form: alpha(class b)
+Z21 | lbl: alpha(class b)            | val: 0.49                      | form: 0.49
+B22 | lbl:                           | val: beff_web                  | form: beff_web
+C22 | lbl: beff_web                  | val: 41.897706761510285        | form: =C8*C18
+D22 | lbl: beff_web                  | val: beff1=beff2               | form: beff1=beff2
+E22 | lbl: beff1=beff2               | val: 20.948853380755143        | form: =C22/2
+G22 | lbl:                           | val: be2                       | form: be2
+H22 | lbl: be2                       | val: 17.653710425508248        | form: =IF(J12=1,0.5*H19,IF(J12>=0,H19-H21,0.6*H19))
+L22 | lbl:                           | val: be2                       | form: be2
+M22 | lbl: be2                       | val: 16.96625007211893         | form: =IF(O12=1,0.5*M19,IF(O12>=0,M19-M21,0.6*M19))
+Q22 | lbl:                           | val: As-red                    | form: As-red
+R22 | lbl: As-red                    | val: 19.754596809614263        | form: =R21*R14
+T22 | lbl:                           | val: A_r1                      | form: A_r1
+U22 | lbl: A_r1                      | val: 0                         | form: =MAX(0,(Sheet1!B13-Sheet1!B5/2)*90*PI()/180*Sheet1!B5*2)
+B23 | lbl:                           | val: beff_lip                  | form: beff_lip
+C23 | lbl: beff_lip                  | val: 13.058600498124855        | form: =C9*C19
+D23 | lbl: beff_lip                  | val: beff_lip                  | form: beff_lip
+E23 | lbl: beff_lip                  | val: 13.058600498124855        | form: =C9*C19
+Q23 | lbl:                           | val: t-red                     | form: t-red
+R23 | lbl: t-red                     | val: 0.4260894052928321        | form: =MIN(R22/R14*Sheet1!B5,Sheet1!B5)
+T23 | lbl:                           | val: A_r2                      | form: A_r2
+U23 | lbl: A_r2                      | val: 0                         | form: =MAX(0,(Sheet1!B13-Sheet1!B5/2)*90*PI()/180*R23*2)
+G24 | lbl:                           | val: Aeff                      | form: Aeff
+H24 | lbl: Aeff                      | val: 109.1351395217831         | form: =(H8+2*H19+2*H9)*Sheet1!B5
+L24 | lbl:                           | val: Aeff                      | form: Aeff
+M24 | lbl: Aeff                      | val: 107.08377099036223        | form: =(H8+2*M19+2*H9)*Sheet1!B5
+Q24 | lbl:                           | val: Aeff                      | form: Aeff
+R24 | lbl: Aeff                      | val: 90.82350749601866         | form: =((C21+C22)*Sheet1!B5+(C21+E23*2)*R23)+U22+U23
+B25 | lbl:                           | val: cent                      | form: cent
+C25 | lbl: cent                      | val: 23.15182930128238         | form: =((E22*2*Sheet1!B5*(Sheet1!B5/2))+((E21-Sheet1!B5)*Sheet1!B5*(E21/2))+(E21*2*R23*(Sheet1!B2-Sheet1!B5/2-R23))+(2*E23*R23*(Sheet1!B2-E21/2-R23/2-Sheet1!B5/2)))/((E22*2*Sheet1!B5)+((E21-Sheet1!B5)*Sheet1!B5)+(2*E23*R23)+(2*(E21-R23)*R23))
+R25 | lbl:                           | val: 60.68246428743781         | form: =((231-R24)/231)*100
+C26 | lbl:                           | val: 1.937591676309129         | form: =C25-Sheet1!B10
+R26 | lbl:                           | val: 232                       | form: 232
+B30 | lbl:                           | val: Aeff                      | form: Aeff
+C30 | lbl: Aeff                      | val: 114.67125704725886        | form: =Sheet1!B5*(C21*2+C22+C23*2)

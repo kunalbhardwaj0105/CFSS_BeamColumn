@@ -1,0 +1,39 @@
+Row  1: 
+Row  2: A2=Flange Width | B2=70.38 | C2=mm | E2=x1 | F2=0 | G2=mm | H2=y1 | K2=A1 | L2==B3*B5 | M2=mm^2 | 
+Row  3: A3=Web Depth | B3=145.41 | C3=mm | E3=x2 | F3==((B2-(B5*2))/2)+(1.51/2) | G3=mm | H3=y2 | K3=A2 | L3==((B2-(2*B5))*B5) | M3=mm^2 | 
+Row  4: A4=Lip Depth | B4=25.88 | C4=mm | E4=x3 | F4==B2-B5 | G4=mm | H4=y3 | K4=A3 | L4==B4*B5 | M4=mm^2 | 
+Row  5: A5=Thickness | B5=1.54 | C5=mm | E5=x4 | F5==F4 | G5=mm | H5=y4 | K5=A4 | L5==L4 | M5=mm^2 | 
+Row  6: A6=fy | B6=453.9 | C6=Mpa | E6=x5 | F6==F3 | G6=mm | H6=y5 | K6=A5 | L6==L3 | M6=mm^2 | 
+Row  7: A7=P | B7=1 | C7=N | 
+Row  8: A8=E | B8=210000 | C8=MPa | 
+Row  9: A9=v | B9=0.3 | 
+Row 10: A10=Centroid | B10=<openpyxl.worksheet.formula.ArrayFormula object at 0x0000020F9C7C82F0> | C10=mm | 
+Row 11: A11=epsilon | B11==(235/B6)^0.5 | 
+Row 12: A12=Aeff | B12==SUM(L2:L6) | 
+Row 13: 
+Row 14: 
+Row 15: A15=After Iteration 1 | E15=x1 | F15=0 | G15=mm | K15=A1 | L15==B5*Sheet2!H12 | M15=mm^2 | 
+Row 16: E16=x2 | F16==((Sheet2!H9-Sheet1!B5)/2)+(Sheet1!B5/2) | G16=mm | K16=A2 | L16==(Sheet2!H9)*B5 | M16=mm^2 | 
+Row 17: A17=Centroid | B17=<openpyxl.worksheet.formula.ArrayFormula object at 0x0000020F9C7D16D0> | C17=mm | E17=x3 | F17==((B2-Sheet2!H10)+((Sheet2!H10-B5))/2)-B5/2 | G17=mm | K17=A3 | L17==(Sheet2!H10)*B5 | M17=mm^2 | 
+Row 18: E18=x4 | F18==B2-B5 | G18=mm | K18=A4 | L18==((Sheet2!C19)*B5) | M18=mm^2 | 
+Row 19: A19=e | B19==B17-B10 | C19=mm | E19=x5 | F19==F18 | G19=mm | K19=A5 | L19==L18 | M19=mm^2 | 
+Row 20: E20=x6 | F20==F17 | G20=mm | K20=A6 | L20==L17 | M20=mm^2 | 
+Row 21: A21=epsilon | B21==(235/B6)^0.5 | E21=x7 | F21==F16 | G21=mm | K21=A7 | L21==L16 | M21=mm^2 | 
+Row 22: E22=x8 | F22=0 | G22=mm | K22=A8 | L22==L15 | M22=mm^2 | 
+Row 23: 
+Row 24: A24=After Iteration 2 | E24=x1 | F24=0 | G24=mm | K24=A1 | L24==B5*Sheet2!N25 | M24=mm^2 | 
+Row 25: E25=x2 | F25==((Sheet2!N24-Sheet1!B5)/2)+(Sheet1!B5/2) | G25=mm | K25=A2 | L25==((Sheet2!N24)-B5)*B5 | M25=mm^2 | 
+Row 26: A26=Centroid | B26=<openpyxl.worksheet.formula.ArrayFormula object at 0x0000020F9C7D1810> | E26=x3 | F26==((B2-Sheet2!Q24)+((Sheet2!Q24-B5))/2)-B5/2 | G26=mm | K26=A3 | L26==((Sheet2!Q24)-B5)*B5 | M26=mm^2 | 
+Row 27: E27=x4 | F27==B2-B5 | G27=mm | K27=A4 | L27==((Sheet2!K26)*B5) | M27=mm^2 | 
+Row 28: A28=e | B28==B26-B10 | E28=x5 | F28==B2-B5 | G28=mm | K28=A5 | L28==L27 | M28=mm^2 | 
+Row 29: E29=x6 | F29==F26 | G29=mm | K29=A6 | L29==L26 | M29=mm^2 | 
+Row 30: A30=epsilon | B30==(235/B6)^0.5 | E30=x7 | F30==F25 | G30=mm | K30=A7 | L30==L25 | M30=mm^2 | 
+Row 31: E31=x8 | F31=0 | G31=mm | K31=A8 | L31==B5*Sheet2!Q25 | M31=mm^2 | 
+Row 32: 
+Row 33: A33=After Iteration 3 | E33=x1 | F33=0 | G33=mm | K33=A1 | L33==B5*Sheet2!AB25 | M33=mm^2 | 
+Row 34: E34=x2 | F34==((Sheet2!AB24-Sheet1!B5)/2)+(Sheet1!B5/2) | G34=mm | K34=A2 | L34==((Sheet2!AB24)-B5)*B5 | M34=mm^2 | 
+Row 35: A35=Centroid | B35=<openpyxl.worksheet.formula.ArrayFormula object at 0x0000020F9C79CB00> | E35=x3 | F35==((B2-Sheet2!AE24)+((Sheet2!AE24-B5))/2)-B5/2 | G35=mm | K35=A3 | L35==((Sheet2!AE24)-B5)*B5 | M35=mm^2 | 
+Row 36: E36=x4 | F36==B2-B5 | G36=mm | K36=A4 | L36==((Sheet2!Y26)*B5) | M36=mm^2 | 
+Row 37: A37=e | B37==B35-B10 | E37=x5 | F37==B2-B5 | G37=mm | K37=A5 | L37==L36 | M37=mm^2 | 
+Row 38: E38=x6 | F38==F35 | G38=mm | K38=A6 | L38==L35 | M38=mm^2 | 
+Row 39: A39=epsilon | B39==(235/B6)^0.5 | E39=x7 | F39==F34 | G39=mm | K39=A7 | L39==L34 | M39=mm^2 | 

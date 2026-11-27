@@ -1,0 +1,779 @@
+====================================================================================================
+DESIGN OF STEEL STRUCTURES (BCLE497J) - COMPREHENSIVE PROJECT REVIEW HANDBOOK
+PROJECT TITLE : PARAMETRIC ANALYSIS & AUTOMATED DESIGN OF COLD-FORMED STEEL BEAM-COLUMNS USING PYTHON
+STANDARDS     : EUROCODE 3 (EN 1993-1-3 & EN 1993-1-5) | AISI S100-16 | CUFSM FINITE STRIP METHOD
+ACADEMIC YEAR : 2026-2027 | DEPARTMENT OF CIVIL ENGINEERING
+====================================================================================================
+
+PROJECT TEAM:
+  - Piyush Raj    (Reg No: 23BCL0076)
+  - Kunal Bhardwaj (Reg No: 23BCL0070)
+  - Anshuman Lenka (Reg No: 23BCL0059)
+PROJECT GUIDE / SUPERVISOR:
+  - Dr. M Hareesh (Associate Professor, Department of Civil Engineering)
+INDUSTRY COLLABORATION:
+  - Stronger Engineered Advanced Structure (SEAS-Homes) [project@seashomes.com]
+
+====================================================================================================
+TABLE OF CONTENTS
+====================================================================================================
+PART 1: COMPLETE TERMINOLOGY, SYMBOLS, DEFINITIONS & MATHEMATICAL FORMULAS
+  1.1 Input Geometry & Material Properties
+  1.2 Gross Section Geometric & Sectional Properties
+  1.3 Warping, Torsion & Shear Center Properties
+  1.4 Plate Stress Analysis & Stress Ratio Gradients
+  1.5 Plate Local Buckling & Slenderness (EN 1993-1-5)
+  1.6 Effective Width Method (EWM) & Winter Reduction Factor (EN 1993-1-5)
+  1.7 Neutral Axis Shift (e_Nx) & Secondary Induced Bending Moments (EN 1993-1-3)
+  1.8 Distortional Buckling & Edge Stiffener Analysis (EN 1993-1-3 cl. 5.5.3.2)
+  1.9 Global Member Stability & Eigenmode Buckling (EN 1993-1-3 / EN 1993-1-1)
+  1.10 Lateral-Torsional Buckling (LTB) Resistance
+  1.11 Beam-Column Combined Global Interaction Resistance (EN 1993-1-3 cl. 6.2.5)
+  1.12 Benchmarking, Direct Strength Method (DSM) & CUFSM Signature Curves
+
+PART 2: BASIC PIPELINE & END-TO-END CODE EXECUTION WORKFLOW
+  2.1 Software Architectural Overview
+  2.2 Directory & Module Mapping
+  2.3 Detailed Step-by-Step Computational Flow (Stages 1 to 9)
+  2.4 Fully Coupled Iterative Loop Architecture (Local Buckling & Neutral Axis Feedback)
+  2.5 Input & Output Handling (Excel Batch Processing & Transposed Reports)
+
+PART 3: HIGH-YIELD PROJECT REVIEW / VIVA VOCE DEFENSE QUESTIONS & ANSWERS
+  3.1 Fundamental Theory & Behavior of Cold-Formed Steel
+  3.2 The Neutral Axis Shift (e_Nx) & Singly-Symmetric C-Channels
+  3.3 Local vs. Distortional vs. Global Buckling Modes
+  3.4 Verification & Validation Defense (Hand Calcs, CUFSM, Ye et al. 2018)
+  3.5 Economic Value & Software Efficiency (Python vs Abaqus/STAAD)
+
+====================================================================================================
+PART 1: COMPLETE TERMINOLOGY, SYMBOLS, DEFINITIONS & MATHEMATICAL FORMULAS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+1.1 INPUT GEOMETRY & MATERIAL PROPERTIES
+----------------------------------------------------------------------------------------------------
+1. Section Identification [Section]:
+   - Definition: Unique alphanumeric designation of the cold-formed steel profile specimen.
+   - Examples: C105x60x15x0.4, C150x60x20x1.5, A1000-a, B1500-a.
+
+2. Overall Height [h] (mm):
+   - Definition: Total outer vertical depth of the lipped channel (web outer dimension).
+   - Typical range: 75 mm to 300 mm.
+
+3. Overall Width [b] (mm):
+   - Definition: Total outer horizontal width of the compression and tension flanges.
+   - Typical range: 40 mm to 120 mm.
+
+4. Sheet Thickness [t] (mm):
+   - Definition: Nominal base steel wall thickness of the cold-rolled profile sheet.
+   - Typical range: 0.40 mm to 3.0 mm (very slender Class 4 plates).
+
+5. Lip Depth / Edge Stiffener [c or lip] (mm):
+   - Definition: Outer vertical return lip depth rolled at the flange tips to provide edge stiffening.
+   - Formula: lip = 0 for plain unlipped channel; lip > 0 for stiffened lipped C-channel.
+
+6. Corner Bend Radius [r_i] (mm):
+   - Definition: Internal corner bend radius formed during the cold-roll-forming process.
+   - Modes: r_i = 0.0 mm (Sharp Corner Model); r_i > 0.0 mm (Rounded Corner Model).
+
+7. Unbraced Member Length [L or Lt] (mm):
+   - Definition: Effective column length between pinned, warping-free end boundary supports.
+   - Typical range: 500 mm to 3000 mm.
+
+8. Yield Strength [f_y or F_y] (MPa or N/mm^2):
+   - Definition: Characteristic yield stress of the cold-formed steel sheet.
+   - Values: Grade 250 (f_y = 250.0 MPa); High-Strength Steel (f_y = 453.9 MPa).
+
+9. Ultimate Tensile Strength [f_u or F_u] (MPa or N/mm^2):
+   - Definition: Minimum specified tensile strength of the steel sheet.
+   - Values: 410.0 MPa to 550.0 MPa.
+
+10. Modulus of Elasticity [E] (MPa or N/mm^2):
+    - Definition: Young's modulus governing linear elastic plate bending and axial deformation.
+    - Values: 200,000 MPa (nominal standard) to 210,000 MPa (experimental benchmark).
+
+11. Poisson's Ratio [nu]:
+    - Definition: Ratio of transverse contraction to longitudinal elongation under uniaxial stress.
+    - Value: nu = 0.30 (standard for structural steel).
+
+12. Shear Modulus [G or g_shear] (MPa or N/mm^2):
+    - Definition: Elastic shear modulus governing torsional rigidity.
+    - Formula:
+        G = E / [2 * (1 + nu)]
+      For E = 200,000 MPa, nu = 0.30: G = 76,923.08 MPa.
+
+13. Steel Material Slenderness Parameter [epsilon]:
+    - Definition: Non-dimensional material yield ratio defined in Eurocode 3 (EN 1993-1-1).
+    - Formula:
+        epsilon = sqrt(235 / f_y)
+      For f_y = 250 MPa: epsilon = sqrt(235 / 250) = 0.9695.
+      For f_y = 453.9 MPa: epsilon = sqrt(235 / 453.9) = 0.7195.
+
+14. Steel Density [rho_m] (kg/m^3):
+    - Value: 7850 kg/m^3.
+
+15. Applied Axial Load [P or N_Ed] (N or kN):
+    - Definition: Concentric or eccentric external axial compressive force applied to the member.
+    - Sign convention: Compression is taken as POSITIVE (+) in stress formulations.
+
+16. Applied Bending Moments [Mx, My or M_x,Ed, M_y,Ed] (N-mm):
+    - Definition: Primary external first-order bending moments applied about major (x-x) and minor (y-y) axes.
+
+
+----------------------------------------------------------------------------------------------------
+1.2 GROSS SECTION GEOMETRIC & SECTIONAL PROPERTIES
+----------------------------------------------------------------------------------------------------
+1. Centerline Dimensions:
+   - Web Centerline Height:    h_cl = h - t
+   - Flange Centerline Width:  b_cl = b - t
+   - Lip Centerline Depth:     c_cl = c - t / 2.0  (if lip > 0)
+   - Total Developed Length:   L_tot = h_cl + 2 * b_cl + 2 * c_cl
+
+2. Gross Cross-Sectional Area [A_g or Ag] (mm^2):
+   - Definition: Total unreduced cross-sectional area of the profile.
+   - Formula:
+       A_g = sum(L_i * t) = t * [ (h - t) + 2 * (b - t) + 2 * (c - t / 2.0) ]
+     (Sheet 1 reference formula: A_g = L2 + 2*L3 + 2*L4).
+
+3. Gross Centroid Coordinates [cx, cy] (mm):
+   - Definition: Position of the gross cross-section center of area.
+   - By symmetry about horizontal major axis:
+       cy = h / 2.0
+   - Minor axis centroid (measured from outer face of web):
+       cx = sum(A_i * x_bar_i) / A_g
+       cx = [ 2 * (t * b_cl) * (b_cl / 2.0 + t / 2.0) + 2 * (t * c_cl) * (b - t / 2.0) ] / A_g
+
+4. Second Moments of Area / Moments of Inertia [Ix, Iy] (mm^4):
+   - Major-axis gross moment of inertia (about x-x centroidal axis):
+       Ix = sum [ (t * L_i^3 / 12) * sin^2(alpha_i) + A_i * (y_bar_i - cy)^2 ]
+       Ix ≈ (t * h_cl^3 / 12) + 2 * [ b_cl * t * (h_cl / 2)^2 ] + 2 * [ t * c_cl^3 / 12 + c_cl * t * (h_cl/2 - c_cl/2)^2 ]
+   - Minor-axis gross moment of inertia (about y-y centroidal axis):
+       Iy = sum [ (t * L_i^3 / 12) * cos^2(alpha_i) + A_i * (x_bar_i - cx)^2 ]
+
+5. Product of Inertia [Ixy] (mm^4):
+   - Definition: Measure of section asymmetry about x and y axes.
+   - Formula:
+       Ixy = sum [ A_i * (x_bar_i - cx) * (y_bar_i - cy) ] = 0.0
+     (Exactly zero for sections symmetric about the horizontal axis).
+
+6. Principal Moments of Inertia [I1, I2] (mm^4) & Principal Angle [theta_p] (deg):
+   - Formulas:
+       I1 = (Ix + Iy)/2 + sqrt( ((Ix - Iy)/2)^2 + Ixy^2 ) = Ix
+       I2 = (Ix + Iy)/2 - sqrt( ((Ix - Iy)/2)^2 + Ixy^2 ) = Iy
+       theta_p = 0.5 * atan2( -2 * Ixy, Ix - Iy ) = 0.0 deg
+
+7. Radii of Gyration [rx, ry, r1, r2] (mm):
+   - Definition: Distance from axis at which total area could be concentrated without altering inertia.
+   - Formulas:
+       rx = sqrt(Ix / A_g)
+       ry = sqrt(Iy / A_g)
+       r1 = rx,  r2 = ry
+
+8. Elastic Section Moduli [Sx, Sy or Wel,x, Wel,y] (mm^3):
+   - Major axis:
+       Sx = Ix / (h / 2.0)
+   - Minor axis:
+       Sy = min( Iy / cx, Iy / (b - cx) )
+
+
+----------------------------------------------------------------------------------------------------
+1.3 WARPING, TORSION & SHEAR CENTER PROPERTIES
+----------------------------------------------------------------------------------------------------
+1. St. Venant Torsion Constant [J or It] (mm^4):
+   - Definition: Resistance of the thin-walled open profile to pure, uniform twist.
+   - Formula:
+       J = (1 / 3.0) * sum( L_i * t_i^3 ) = (1 / 3.0) * L_tot * t^3
+
+2. Shear Center Coordinates [xo, yo or Xs, Zs] (mm):
+   - Definition: Point in cross-section through which transverse shear loads produce zero twist.
+   - Vertical coordinate:
+       yo = cy = h / 2.0  (Zs = h / 2.0)
+   - Horizontal coordinate xo (measured from web centerline):
+     For a lipped C-channel:
+       xo = - [ (b_cl^2 * h_cl^2 * t) / (4 * Ix) ] * [ 1 + (2 * c_cl / h_cl) * (2 - (c_cl / h_cl)^2) ]
+     (The negative sign indicates the shear center lies BEHIND the web, outside the section).
+
+3. Shear Center Eccentricities [ex, ey or Yo, Zo] (mm):
+   - Distance from centroid to shear center:
+       ex = Yo = xo - cx   (typically -30 mm to -60 mm for standard C-channels)
+       ey = Zo = yo - cy = 0.0 mm
+
+4. Sectorial Warping Constant [Cw or Iw] (mm^6):
+   - Definition: Cross-sectional property governing resistance to non-uniform torsional warping.
+   - Formula:
+       Cw = integral_0^s [ (omega(s) - omega_0)^2 * t ] ds
+     where omega(s) is the principal sectorial coordinate evaluated along the open contour.
+     For lipped channel: order of magnitude is 10^7 to 10^9 mm^6.
+
+5. Polar Radius of Gyration about Shear Center [ro or io] (mm):
+   - Definition: Geometric radius governing coupled flexural-torsional buckling.
+   - Formula:
+       io^2 = rx^2 + ry^2 + Yo^2 + Zo^2 = (Ix + Iy)/Ag + Yo^2
+       ro = sqrt(io^2)
+
+6. Single-Symmetry Cross-Section Parameter [beta]:
+   - Definition: Buckling interaction parameter for monosymmetric profiles.
+   - Formula:
+       beta = 1.0 - (Yo^2 / io^2)
+     (Since Yo != 0, beta < 1.0; typically beta ≈ 0.45 to 0.70).
+
+7. Gross Elastic Rigidities:
+   - Axial Rigidity:       EA = E * A_g              (Units: N)
+   - Major Flexural:       EIx = E * Ix              (Units: N-mm^2)
+   - Minor Flexural:       EIy = E * Iy              (Units: N-mm^2)
+   - Torsional Rigidity:   GJ = G * J                (Units: N-mm^2)
+   - Warping Rigidity:     ECw = E * Cw              (Units: N-mm^4)
+
+
+----------------------------------------------------------------------------------------------------
+1.4 PLATE STRESS ANALYSIS & STRESS RATIO GRADIENTS
+----------------------------------------------------------------------------------------------------
+1. Total Normal Stress at any Point (x, y) [sigma(x, y)] (MPa):
+   - Formula (compression positive):
+       sigma(x, y) = (P / A) + [ M_x,tot * (y - cy) / Ix ] + [ M_y,tot * (x - cx) / Iy ]
+
+2. Edge Stresses on Plate Elements [sigma1, sigma2] (MPa):
+   - sigma1 = Maximum compressive stress on the plate element edge (more compressed).
+   - sigma2 = Stress on the opposite longitudinal edge of the plate.
+
+3. Plate Stress Ratio [psi]:
+   - Definition: Non-dimensional stress gradient defined in EN 1993-1-5.
+   - Formula:
+       psi = sigma2 / sigma1   (where sigma1 >= sigma2 algebraically under compression)
+   - Physical Regimes:
+       psi = 1.00:  Uniform pure compression (Web and Flanges under concentric P).
+       0 < psi < 1: Combined compression (stress gradient, trapezoidal distribution).
+       psi = 0.00:  Triangular compression (neutral axis exactly at edge 2).
+       -1 < psi < 0: Combined compression and tension.
+       psi = -1.00: Pure symmetric bending about plate centerline (sigma1 = -sigma2).
+       psi < -1.00: Tension dominates plate element.
+
+
+----------------------------------------------------------------------------------------------------
+1.5 PLATE LOCAL BUCKLING & SLENDERNESS (EN 1993-1-5)
+----------------------------------------------------------------------------------------------------
+1. Plate Local Buckling Coefficient [k_sigma or k]:
+   - Definition: Theoretical eigenvalue coefficient accounting for plate aspect ratio, edge support
+     restraints, and stress gradient.
+   - Category A: Internal Stiffened Elements (supported on both longitudinal edges, e.g. Web):
+     (EN 1993-1-5 Table 4.1):
+       psi = 1.0         -->  k_sigma = 4.00
+       0.0 < psi < 1.0   -->  k_sigma = 8.2 / (1.05 + psi)
+       psi = 0.0         -->  k_sigma = 7.81
+       -1.0 < psi < 0.0  -->  k_sigma = 7.81 - 6.29 * psi + 9.78 * (psi^2)
+       psi = -1.0        -->  k_sigma = 23.90
+       psi < -1.0        -->  k_sigma = 5.98 * (1.0 - psi)^2
+
+   - Category B: Outstand Unstiffened Elements (supported on one edge, free on other, e.g. Lip):
+     (EN 1993-1-5 Table 4.2):
+       psi = 1.0         -->  k_sigma = 0.43
+       0.0 < psi < 1.0   -->  k_sigma = 0.578 / (psi + 0.34)
+       psi = 0.0         -->  k_sigma = 1.70
+       -1.0 < psi < 0.0  -->  k_sigma = 1.70 - 5.0 * psi + 17.1 * (psi^2)
+       psi <= -1.0       -->  k_sigma = 23.80
+
+2. Critical Elastic Plate Buckling Stress [sigma_cr,p or F_cr] (MPa):
+   - Formula derived from Bryan's classical thin plate equilibrium equation:
+       sigma_cr,p = k_sigma * [ (pi^2 * E) / (12 * (1 - nu^2)) ] * (t / b_flat)^2
+
+3. Plate Relative Slenderness [lambda_p_bar or lambda_p]:
+   - Definition: Non-dimensional measure of plate susceptibility to local post-buckling.
+   - Formula:
+       lambda_p = sqrt( f_y / sigma_cr,p ) = (b_flat / t) / [ 28.4 * epsilon * sqrt(k_sigma) ]
+     where epsilon = sqrt(235 / f_y).
+
+
+----------------------------------------------------------------------------------------------------
+1.6 EFFECTIVE WIDTH METHOD (EWM) & WINTER REDUCTION FACTOR (EN 1993-1-5)
+----------------------------------------------------------------------------------------------------
+1. Winter Plate Reduction Factor [rho]:
+   - Definition: Empirical factor calibrated by George Winter (1947) and adopted by Eurocode 3 to
+     quantify post-critical load shedding from buckling plate centers to stiff corner junctions.
+   - Internal Elements (Web):
+       Slenderness limit: lambda_p,lim = 0.5 + sqrt( max(0.0, 0.085 - 0.055 * psi) )
+       (For psi = 1.0: lambda_p,lim = 0.5 + sqrt(0.030) = 0.673).
+       If lambda_p <= lambda_p,lim:
+           rho = 1.00  (Fully effective, no local buckling).
+       If lambda_p > lambda_p,lim:
+           rho = [ lambda_p - 0.055 * (3.0 + psi) ] / (lambda_p^2) <= 1.00
+           (For psi = 1.0: rho = (lambda_p - 0.22) / (lambda_p^2)).
+
+   - Outstand Elements (Lip):
+       Slenderness limit: lambda_p,lim = 0.748
+       If lambda_p <= 0.748:
+           rho = 1.00
+       If lambda_p > 0.748:
+           rho = [ lambda_p - 0.188 ] / (lambda_p^2) <= 1.00
+
+2. Total Effective Width [b_eff] (mm):
+   - For psi >= 0.0 (compression throughout):
+       b_eff = rho * b_flat
+   - For psi < 0.0 (stress reversal with tension zone):
+       b_eff = [ rho * b_flat ] / (1.0 - psi)  (acting entirely in compression zone).
+
+3. Distribution of Effective Width Components [be1, be2] (mm):
+   - Internal Element under uniform compression (psi = 1.0):
+       be1 = 0.50 * b_eff,   be2 = 0.50 * b_eff
+   - Internal Element under stress gradient (0.0 <= psi < 1.0):
+       be1 = [ 2.0 / (5.0 - psi) ] * b_eff
+       be2 = b_eff - be1
+   - Internal Element with tension (psi < 0.0):
+       be1 = 0.40 * b_eff,   be2 = 0.60 * b_eff
+   - Outstand Element (Lip):
+       All effective width b_eff is placed adjacent to the supported flange fold.
+
+4. Effective Cross-Sectional Area [A_eff or Aeff] (mm^2):
+   - Definition: Integrated area of all active effective plate strips across the cross section.
+   - Formula:
+       A_eff = sum( b_eff,i * t ) = t * [ beff_web + 2 * beff_flange + 2 * beff_lip ]
+
+5. Section Effectiveness Ratio [A_eff / A_g] (%):
+   - Indicates proportion of material actively resisting compressive load before buckling.
+   - Ranges from 24.9% (very slender 0.4 mm profiles) to 88.5% (stiff 2.5 mm profiles).
+
+
+----------------------------------------------------------------------------------------------------
+1.7 NEUTRAL AXIS SHIFT (e_Nx) & SECONDARY INDUCED MOMENTS (EN 1993-1-3)
+----------------------------------------------------------------------------------------------------
+1. Effective Centroid Coordinates [cx,eff, cy,eff or cxe, cye] (mm):
+   - Position of the center of gravity of the reduced effective plate assembly.
+   - Formulas:
+       cx,eff = sum( A_eff,i * x_bar_eff,i ) / A_eff
+       cy,eff = sum( A_eff,i * y_bar_eff,i ) / A_eff = h / 2.0  (by horizontal symmetry).
+
+2. Neutral Axis Shift [e_Nx, e_Ny] (mm):
+   - Definition: Physical translation of the section's neutral axis caused by non-uniform local
+     buckling shedding of wide webs and compression flanges in singly-symmetric C-channels.
+   - Formulas:
+       e_Nx = cx,eff - cx_gross
+       e_Ny = cy,eff - cy_gross = 0.0 mm
+   - Typical values: e_Nx = +2.5 mm to +8.1 mm (shifts toward the web and stiff corners).
+
+3. Involuntary Secondary Induced Bending Moments [delta_Mx, delta_My] (N-mm):
+   - Under concentric axial load P, the line of action passes through the original gross centroid cx.
+     Relative to the new effective centroid cx,eff, this creates an unavoidable eccentric moment:
+       delta_My = - P * e_Nx
+       delta_Mx = - P * e_Ny = 0.0 N-mm
+
+4. Total Design Moments [Mx_tot, My_tot] (N-mm):
+   - Superimposed first-order applied moment and second-order induced shift moment:
+       My_tot = My_applied + delta_My
+       Mx_tot = Mx_applied + delta_Mx
+
+5. Single-Pass vs Multi-Pass Centroid Shifts:
+   - en_x,init : Single-pass shift under uniform yield stress (f_y) without moment feedback.
+   - en_x      : Fully converged iterative asymptotic shift accounting for dynamic stress feedback.
+   - en_x,EC3  : Eurocode 3 Clause 5.5.3.2 shift incorporating distortional stiffener reduction (chi_d).
+
+
+----------------------------------------------------------------------------------------------------
+1.8 DISTORTIONAL BUCKLING & EDGE STIFFENER ANALYSIS (EN 1993-1-3 cl. 5.5.3.2)
+----------------------------------------------------------------------------------------------------
+1. Distortional Buckling Mode:
+   - Definition: Instability mode characterized by rotation of the flange-lip edge stiffener assembly
+     about the web-flange junction, involving transverse bending of the web and inward/outward folding.
+
+2. Edge Fold Ratio [b_pc / b_p]:
+   - Ratio of lip depth to web depth:
+       b_pc / b_p = b_lip / b_web
+
+3. Continuous Rotational Spring Stiffness [k1 or K_spring] (N/mm per mm length):
+   - Models the elastic restraint provided by the flexible web to the flange-lip assembly.
+   - Reference formula (EN 1993-1-3 / Program.xlsx):
+       k1 = [ (E * t^3) / (4 * (1 - nu^2)) ] * [ 1 / (b_s^2 * h + b_s^3 + 0.5 * b_s^2 * h) ]
+     where b_s is distance from web centerline to the stiffener centroid.
+
+4. Second Moment of Area of Effective Stiffener [I_s or Is] (mm^4):
+   - Second moment of the combined flange outstand (be2) and lip (Ceff) about its own weak axis:
+       I_s = (be2 * t^3 / 12) + A_be2 * d1^2 + (t * Ceff^3 / 12) + A_lip * d2^2
+
+5. Critical Elastic Distortional Buckling Stress [sigma_cr,s] (MPa):
+   - Formula:
+       sigma_cr,s = [ 2 * sqrt(k1 * E * I_s) ] / A_s
+     where A_s = t * (be2 + Ceff) is the effective edge stiffener area.
+
+6. Relative Distortional Slenderness [lambda_d]:
+   - Formula:
+       lambda_d = sqrt( Sigma_com / sigma_cr_s )
+     where Sigma_com is the maximum compressive stress in the stiffener under design load.
+
+7. Distortional Buckling Reduction Factor [chi_d or total_xi_d]:
+   - Clause 5.5.3.2 reduction function:
+       lambda_d <= 0.65       -->  chi_d = 1.00  (No distortional reduction).
+       0.65 < lambda_d < 1.38 -->  chi_d = 1.47 - 0.723 * lambda_d
+       lambda_d >= 1.38       -->  chi_d = 0.66 / lambda_d <= 1.00
+
+8. Reduced Stiffener Area & Thickness [A_s,red, t_red]:
+   - Formulas:
+       A_s,red = chi_d * A_s * (f_y / Sigma_com)
+       t_red = t * (A_s,red / A_s)
+   - Criterion (Cell C59): If A_s,red <= A_s ("Yes") --> Stiffener thickness is reduced to t_red.
+     If A_s,red > A_s ("No") --> No distortional reduction occurs (A_s,red = A_s, t_red = t).
+
+9. Governing Effective Area [Aeff_governing] (mm^2):
+   - Aeff_governing = min( Aeff_local, Aeff_distortional )
+
+10. Distortional Load & Moment Resistance [Pcrd, Mcrd]:
+    - Pcrd = Aeff_distortional * f_y   (N)
+    - Mcrd = Weff_distortional * f_y   (N-mm)
+
+
+----------------------------------------------------------------------------------------------------
+1.9 GLOBAL MEMBER STABILITY & EIGENMODE BUCKLING (EN 1993-1-3 / EN 1993-1-1)
+----------------------------------------------------------------------------------------------------
+1. Major-Axis Flexural Buckling Load [Ncr,y or Pcrx] (N):
+   - Classical Euler buckling about horizontal major axis:
+       Ncr,y = (pi^2 * E * Ix) / L^2
+
+2. Minor-Axis Flexural Buckling Load [Ncr,z or Pcry] (N):
+   - Classical Euler buckling about vertical minor axis:
+       Ncr,z = (pi^2 * E * Iy) / L^2
+
+3. Pure Torsional Buckling Load [Ncr,T or Pcrt] (N):
+   - Torsional twist resistance about shear center:
+       Ncr,T = (1.0 / io^2) * [ G * J + (pi^2 * E * Cw) / Lt_eff^2 ]
+     where Lt_eff = L / 2.0 (standard effective torsional length).
+
+4. Coupled Flexural-Torsional Buckling Load [Ncr,FT or Pcrft] (N):
+   - For singly-symmetric profiles where the shear center is offset by Yo:
+       Ncr,FT = [ Ncr,y / (2 * beta) ] * [ (1 + Ncr,T / Ncr,y) - sqrt( (1 + Ncr,T / Ncr,y)^2 - 4 * beta * (Ncr,T / Ncr,y) ) ]
+   - Key Insight: Ncr,FT is ALWAYS less than min(Ncr,y, Ncr,T) due to dynamic mode coupling.
+
+5. Governing Elastic Critical Load [Ncr,min] (N):
+   - Minimum eigenvalue governing column global stability:
+       Ncr,min = min( Ncr,y, Ncr,z, Ncr,FT, Ncr,T )
+
+6. Non-Dimensional Global Slenderness [lambda_dash or lambda_bar]:
+   - EN 1993-1-3 Clause 6.2.2 for Class 4 slender cross-sections:
+       lambda_dash = sqrt( (A_eff * f_y) / Ncr,min )
+
+7. Buckling Curve Parameter [Phi]:
+   - Formula:
+       Phi = 0.5 * [ 1.0 + alpha * (lambda_dash - 0.2) + lambda_dash^2 ]
+     where alpha = 0.34 (Eurocode Buckling Curve b for cold-formed open channels).
+
+8. Global Axial Buckling Reduction Factor [chi or chi_global]:
+   - Perry-Robertson column reduction factor:
+       chi = 1.0 / [ Phi + sqrt( max(0.0, Phi^2 - lambda_dash^2) ) ] <= 1.00
+
+9. Design Member Compressive Resistance [N_b,Rd or NbRd] (N or kN):
+   - Ultimate axial compressive load capacity of the column:
+       N_b,Rd = chi * A_eff * f_y
+
+
+----------------------------------------------------------------------------------------------------
+1.10 LATERAL-TORSIONAL BUCKLING (LTB) RESISTANCE
+----------------------------------------------------------------------------------------------------
+1. Elastic Critical LTB Moment [Mcr] (N-mm):
+   - Moment causing coupled lateral bending and twisting of an unbraced beam:
+       Mcr = (pi / L) * sqrt( E * Iy * G * J + (pi * E / L)^2 * Iy * Cw )
+
+2. LTB Relative Slenderness [Lambda_lt]:
+   - Formula:
+       Lambda_lt = sqrt( Wel * f_y / Mcr )
+
+3. LTB Reduction Factor [chi_lt]:
+   - Evaluated using Eurocode buckling curve b (alpha_lt = 0.34):
+       Phi_lt = 0.5 * [ 1.0 + 0.34 * (Lambda_lt - 0.2) + Lambda_lt^2 ]
+       chi_lt = 1.0 / [ Phi_lt + sqrt( max(0.0, Phi_lt^2 - Lambda_lt^2) ) ] <= 1.00
+
+4. Design Lateral-Torsional Buckling Moment Resistance [MbRd] (N-mm):
+   - Formula:
+       MbRd = chi_lt * Wel * f_y
+
+
+----------------------------------------------------------------------------------------------------
+1.11 BEAM-COLUMN COMBINED GLOBAL INTERACTION RESISTANCE (EN 1993-1-3 cl. 6.2.5)
+----------------------------------------------------------------------------------------------------
+1. The Beam-Column Interaction Criterion:
+   - For members subject to combined axial compression N_Ed and eccentricity-induced minor moment:
+       ( N_Ed / N_b,Rd )^0.8 + ( N_Ed * e_Nx / M_c,Rd,y )^0.8 <= 1.00
+     where:
+       N_b,Rd   = Member axial compressive buckling resistance based on A_eff.
+       e_Nx     = Centroid shift eccentricity (mm).
+       M_c,Rd,y = Minor-axis bending resistance = Weff,y * f_y (N-mm).
+
+2. Explicit Combined Axial Capacity [N_Ed,global or Ned] (N or kN):
+   - Solving the non-linear Eurocode interaction equation explicitly:
+       N_Ed,global = [ (1.0 / N_b,Rd)^0.8 + (e_Nx / M_c,Rd,y)^0.8 ]^(-1.25)
+   - If e_Nx <= 1e-4 mm (no shift): N_Ed,global = N_b,Rd.
+
+
+----------------------------------------------------------------------------------------------------
+1.12 BENCHMARKING, DIRECT STRENGTH METHOD (DSM) & CUFSM SIGNATURE CURVES
+----------------------------------------------------------------------------------------------------
+1. CUFSM Finite Strip Method (FSM):
+   - Numerical tool that analyzes prismatic thin-walled members across longitudinal half-wavelengths (L).
+   - Generates the characteristic "Signature Curve" plotting critical load factor vs. half-wavelength.
+   - Three Fundamental Minima:
+       a) Local Buckling Dip:       L_cr,l approx 60 mm to 80 mm (plate waving, no nodal translation).
+       b) Distortional Buckling Dip: L_cr,d approx 250 mm to 350 mm (flange-lip rotation).
+       c) Global Buckling Branch:    L > 1000 mm (Euler flexural and flexural-torsional branch).
+
+2. Research Paper Benchmark Ratios (Ye, Hajirasouliha, & Becque 2018):
+   - N_b,Rd (Code) / N_b,Rd (Paper) : Mean = 1.037, COV = 9.6% (Near-perfect mathematical match).
+   - N_Ed (Code) / P_u,Test         : Mean = 0.674, COV = 17.4% (Conservative design safety factor = 1.48).
+
+
+====================================================================================================
+PART 2: BASIC PIPELINE & END-TO-END CODE EXECUTION WORKFLOW
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+2.1 SOFTWARE ARCHITECTURAL OVERVIEW
+----------------------------------------------------------------------------------------------------
+The software is engineered following modular Object-Oriented Programming (OOP) principles in Python.
+The codebase cleanly separates:
+  1. Data Ingestion & Batch Pipeline Orchestration (main.py)
+  2. Domain Entities (Material, Load, Plate, CSection)
+  3. Mathematical Physics Solvers (Geometry, Properties, Warping, Stress, EWM, Distortional, Global)
+  4. Structured Output Generators (ReportGenerator, ExcelReportGenerator)
+
+----------------------------------------------------------------------------------------------------
+2.2 DIRECTORY & MODULE MAPPING
+----------------------------------------------------------------------------------------------------
+CFSS_BeamColumn/
+│
+├── main.py                          <-- Root application entry point & batch controller
+├── build_comparison.py              <-- Benchmarking script against 36 experimental specimens
+├── build_full_pdf_report.py         <-- Compiles Chapters 6 & 7 into production PDF
+├── generate_report_charts.py        <-- Generates CUFSM signature & validation charts
+│
+├── data/
+│   └── input.xlsx                   <-- Ingestion file containing 79 section test rows
+├── output/
+│   ├── analysis_results.xlsx        <-- 50+ transposed property output workbook
+│   └── research_paper_comparison.xlsx <-- Cross-validation database vs Ye et al. (2018)
+│
+└── core/
+    ├── material.py                  <-- Material dataclass (E, G, nu, Fy, Fu, density)
+    ├── load.py                      <-- Load dataclass (P, Mx, My)
+    ├── plate.py                     <-- Plate segment entity (coords, stresses, psi, k, rho, beff)
+    ├── section.py                   <-- CSection composite entity
+    ├── geometry.py                  <-- Converts outer dimensions to centerline plate network
+    ├── property_solver.py           <-- Computes Ag, cx, cy, Ix, Iy, Ixy, rx, ry, Sx, Sy
+    ├── warping_properties.py        <-- Open contour integration for J, xo, yo, Cw, ro, beta
+    ├── elastic_properties.py        <-- Evaluates rigidities (EA, EIx, EIy, GJ, ECw)
+    ├── plate_classification.py      <-- Classifies plates as INTERNAL or UNSTIFFENED
+    ├── stress_analysis.py           <-- Evaluates point stresses, edge stresses & psi = sigma2/sigma1
+    ├── buckling_coefficient.py      <-- EN 1993-1-5 Tables 4.1 & 4.2 k_sigma solvers
+    ├── edge_stiffener.py            <-- Evaluates stiffener inertia adequacy (Is vs Ia)
+    ├── local_buckling.py            <-- Bryan's critical stress & plate slenderness lambda_p
+    ├── effective_geometry.py        <-- Slices gross plates into active effective sub-segments
+    ├── distortional_buckling.py     <-- EN 1993-1-3 cl. 5.5.3.2 spring model (k1, Is, sigma_cr,s, chi_d)
+    ├── global_buckling.py           <-- Evaluates Ncr,T, Ncr,y, Ncr,z, Ncr,FT, NbRd, MbRd, Ned_global
+    ├── analysis_pipeline.py         <-- The master 9-stage execution sequence & iteration loop
+    ├── report.py                    <-- Formats stage-by-stage ASCII terminal log
+    ├── excel_report.py              <-- Writes 15-group styled transposed Excel database
+    │
+    ├── ewm/                         <-- Effective Width Method Dispatcher Package
+    │   ├── base.py                  <-- Base slenderness and Winter reduction functions
+    │   ├── solver.py                <-- Dispatches plate to correct EWM handler
+    │   ├── stiffened.py             <-- Web internal element solver
+    │   ├── unstiffened.py           <-- Lip outstand element solver
+    │   └── edge_stiffened.py        <-- Flange element solver
+    │
+    └── results/                     <-- Strongly-typed structured result containers
+        ├── gross.py                 <-- GrossProperties dataclass
+        ├── effective.py             <-- EffectiveProperties dataclass
+        ├── buckling.py              <-- BucklingResults dataclass
+        ├── strength.py              <-- StrengthResults dataclass
+        └── design.py                <-- DesignResults dataclass
+
+----------------------------------------------------------------------------------------------------
+2.3 DETAILED STEP-BY-STEP COMPUTATIONAL FLOW (STAGES 1 TO 9)
+----------------------------------------------------------------------------------------------------
+When `main.py` is executed, the program cycles through every row in `data/input.xlsx` and invokes
+`AnalysisPipeline(section).run()`. The 9 consecutive stages are executed as follows:
+
+[STAGE 1: SECTION GEOMETRY INITIALIZATION]
+  - Invokes `GeometrySolver(section).solve()`.
+  - Converts external outer dimensions (h, b, c, t, r_i) into 5 interconnected centerline plate objects:
+      Plate 1: Web (vertical, length = h - t)
+      Plate 2: Top Flange (horizontal, length = b - t)
+      Plate 3: Bottom Flange (horizontal, length = b - t)
+      Plate 4: Top Lip Stiffener (vertical return, length = c - t/2)
+      Plate 5: Bottom Lip Stiffener (vertical return, length = c - t/2)
+  - Evaluates endpoint coordinates (x1, y1) and (x2, y2) for each plate.
+
+[STAGE 2: GROSS SECTION PROPERTIES]
+  - Invokes `PropertySolver(section, use_effective=False).solve()`.
+  - Integrates line integrals along plate centerlines.
+  - Computes: Area (A_g), Centroid (cx, cy), Moments of inertia (Ix, Iy, Ixy), Principal inertias (I1, I2),
+    Principal angle (theta_p = 0 deg), Radii of gyration (rx, ry), Elastic section moduli (Sx, Sy).
+
+[STAGE 3: ADVANCED WARPING & TORSIONAL PROPERTIES]
+  - Invokes `WarpingPropertySolver(section).solve()`.
+  - Traces the continuous open thin-walled contour from Top Lip tip to Bottom Lip tip.
+  - Integrates sectorial area coordinates omega(s).
+  - Determines:
+      - St. Venant torsion constant: J = (1/3) * L_tot * t^3
+      - Shear center coordinates: xo (behind the web), yo = h/2
+      - Shear center eccentricity: ex = xo - cx, ey = 0
+      - Sectorial warping constant: Cw (mm^6)
+
+[STAGE 4: ELASTIC SECTION RIGIDITIES]
+  - Invokes `ElasticPropertySolver(section).solve()`.
+  - Computes rigidities: EA, EIx, EIy, GJ, ECw, and polar radius ro = sqrt(rx^2 + ry^2 + ex^2).
+
+[STAGE 5: PLATE BOUNDARY CLASSIFICATION]
+  - Invokes `PlateClassificationSolver(section).solve()`.
+  - Classifies Web as INTERNAL (two longitudinal supports).
+  - Classifies Flanges as EDGE_STIFFENED (supported by web and lip stiffener).
+  - Classifies Lips as UNSTIFFENED (supported by flange, one free outstand edge).
+
+[STAGE 6: FULLY COUPLED ITERATIVE LOCAL BUCKLING & EWM LOOP]
+  - Master iteration controller inside `analysis_pipeline.py (lines 615-649)`.
+  - Runs up to 10 feedback iterations to achieve exact equilibrium between stress gradient and effective area:
+      Iteration Step A: Run `StressAnalysis` to find point stresses and edge stresses (sigma1, sigma2).
+                        Under Iteration 1: pure axial stress sigma = P / Ag.
+                        Under Iteration > 1: includes secondary moment delta_My = - P * e_Nx.
+      Iteration Step B: Calculate stress gradient ratio: psi = sigma2 / sigma1.
+      Iteration Step C: Run `BucklingCoefficientSolver` to evaluate k_sigma(psi) from EN 1993-1-5.
+      Iteration Step D: Run `LocalBucklingSolver` to compute critical stress Fcr and slenderness lambda_p.
+      Iteration Step E: Run `EWMSolver` to apply Winter's formula and calculate reduction factor rho.
+      Iteration Step F: Run `EffectiveWidthDistributionSolver` to distribute effective width into be1 and be2.
+      Iteration Step G: Run `EffectiveGeometrySolver` to generate physical effective plate sub-segments.
+      Iteration Step H: Run `PropertySolver(use_effective=True)` to calculate effective area A_eff,
+                        effective centroid cx,eff, and updated neutral axis shift e_Nx = cx,eff - cx_gross.
+      Iteration Step I: Convergence Check:
+                        If delta_A_eff < 1e-4 mm^2 OR all plates have rho >= 0.95:
+                            Terminate loop and store final converged properties.
+
+[STAGE 7: BENCHMARK CONVERGED LOCAL REPRODUCTION (I40)]
+  - Invokes `solve_sheet2_I40()`.
+  - Exactly reproduces the cell-by-cell multi-iteration algorithm of reference `Program.xlsx (Sheet 2 cols B to CU)`.
+  - Stores benchmark converged local area `Aeff_sheet_I40`.
+
+[STAGE 8: DISTORTIONAL BUCKLING ANALYSIS (EN 1993-1-3 cl. 5.5.3.2)]
+  - Invokes `DistortionalBucklingSolver(section).solve()`.
+  - Evaluates edge fold ratio: b_pc / b_p = b_lip / b_web.
+  - Computes lip slenderness lambda_lip and effective lip length Ceff.
+  - Computes effective stiffener area As and stiffener centroid b_s.
+  - Evaluates continuous rotational spring stiffness k1:
+      k1 = [ (E * t^3) / (4 * (1 - nu^2)) ] * [ 1 / (b_s^2 * h + b_s^3 + 0.5 * b_s^2 * h) ]
+  - Evaluates stiffener second moment of area Is.
+  - Evaluates elastic distortional stress: sigma_cr,s = [ 2 * sqrt(k1 * E * Is) ] / As.
+  - Runs 13-pass recursive reduction loop for total_xi_d and chi_d.
+  - Checks condition As_red <= As:
+      If Yes: Stiffener reduces to t_red; computes Aeff_distortional.
+      If No:  No distortional reduction occurs (Aeff_distortional = Aeff_local).
+  - Sets governing effective area: Aeff_governing = min(Aeff_local, Aeff_distortional).
+
+[STAGE 9: GLOBAL / OVERALL BUCKLING & BEAM-COLUMN INTERACTION]
+  - Invokes `GlobalBucklingSolver(section).solve()`.
+  - Takes gross warping properties (J, Cw, xo, yo, ex, io^2, beta).
+  - Computes elastic global buckling loads:
+      - Torsional:           Ncr,T
+      - Major Flexural:      Ncr,y
+      - Minor Flexural:      Ncr,z
+      - Flexural-Torsional:  Ncr,FT
+  - Identifies minimum governing load: Ncr,min = min(Ncr,y, Ncr,z, Ncr,FT, Ncr,T).
+  - Evaluates Class 4 non-dimensional slenderness using governing effective area:
+      lambda_dash = sqrt( Aeff_governing * f_y / Ncr,min )
+  - Evaluates global reduction factor chi using Eurocode curve b (alpha = 0.34).
+  - Evaluates member compressive resistance: NbRd = chi * Aeff_governing * f_y.
+  - Evaluates lateral-torsional buckling moment resistance MbRd.
+  - Solves combined beam-column global interaction resistance:
+      N_Ed,global = [ (1 / NbRd)^0.8 + (e_Nx / McRd_y)^0.8 ]^(-1.25)
+  - Stores all results in `section.buckling`.
+
+[OUTPUT EXPORT & CONSOLE REPORTING]
+  - Displays live ASCII calculation report in console via `ReportGenerator(section).console()`.
+  - Appends section object to `ExcelReportGenerator`.
+  - At loop termination, writes complete transposed dataset to `output/analysis_results.xlsx`.
+
+
+====================================================================================================
+PART 3: HIGH-YIELD PROJECT REVIEW / VIVA VOCE DEFENSE QUESTIONS & ANSWERS
+====================================================================================================
+
+Q1: What are Cold-Formed Steel Sections (CFSS), and how do they differ from Hot-Rolled Steel?
+A1:
+  - Cold-formed steel sections are manufactured at ambient room temperature by rolling or press-braking
+    thin sheet steel coils (typically 0.4 mm to 3.0 mm thick).
+  - Unlike hot-rolled steel (which has thick flanges, negligible plate slenderness, and exhibits plastic
+    yielding up to squash load Ag * fy), cold-formed sections are thin-walled Class 4 slender profiles.
+  - Consequently, their load-carrying capacity is governed by elastic and inelastic stability phenomena:
+    Local Buckling, Distortional Buckling, and Flexural-Torsional Buckling, rather than material yielding.
+
+Q2: What is the Effective Width Method (EWM), and why is it necessary?
+A2:
+  - When a thin plate is subjected to in-plane compression, it buckles elastically at Bryan's critical
+    stress sigma_cr,p. However, thin plates do not collapse at buckling; they possess significant
+    post-buckling strength due to membrane tension field action.
+  - Load sheds from the flexible, buckled center of the plate to the rigid supported longitudinal corners.
+  - George Winter (1947) conceptualized this by replacing the non-uniform stress distribution across the
+    actual plate with a uniform stress equal to peak stress (f_y) acting over a reduced "effective width"
+    (b_eff = rho * b). This allows standard engineering cross-section mechanics to be applied.
+
+Q3: Why does a Neutral Axis Shift (e_Nx) occur in a C-channel, and why is it dangerous if ignored?
+A3:
+  - A lipped C-channel is singly-symmetric (symmetric only about its horizontal major x-x axis).
+  - Under axial compression, the wide web (h = 105 to 200 mm) has high slenderness and suffers severe local
+    buckling, shedding 50% to 75% of its central width. The flanges also shed width non-uniformly.
+  - The loss of effective area is asymmetric about the minor y-y axis. As a result, the effective centroid
+    shifts horizontally toward the web and stiff corners by an eccentricity e_Nx = cx,eff - cx_gross (2 to 8 mm).
+  - Even under perfectly concentric axial loading P, this shift induces an involuntary secondary bending moment:
+      delta_My = - P * e_Nx
+  - This involuntarily transforms a pure axial compression column into an eccentrically loaded beam-column,
+    causing premature failure. Ignoring e_Nx results in dangerous, unconservative strength over-estimations.
+
+Q4: What is Distortional Buckling, and how does your code model it?
+A4:
+  - Distortional buckling is an intermediate-wavelength mode (L_cr approx 250 - 350 mm) involving rotation
+    of the flange-lip edge stiffener assembly about the web-flange junction.
+  - Unlike local buckling (where fold lines remain straight and rigid), in distortional buckling the fold
+    lines translate and wave.
+  - Our code implements Eurocode 3 (EN 1993-1-3 cl. 5.5.3.2):
+      1. Models the web as a continuous elastic rotational spring foundation of stiffness k1.
+      2. Models the edge stiffener (lip + partial flange be2) as an elastically supported compression strut.
+      3. Solves the critical distortional buckling stress: sigma_cr,s = [ 2 * sqrt(k1 * E * Is) ] / As.
+      4. If slenderness lambda_d > 0.65, applies reduction factor chi_d to reduce stiffener thickness to t_red.
+
+Q5: Why does Coupled Flexural-Torsional Buckling (Ncr,FT) govern over pure flexural buckling?
+A5:
+  - In open singly-symmetric profiles like C-channels, the shear center lies behind the web, separated
+    from the centroid by a substantial eccentricity (Yo = ex approx -30 to -60 mm).
+  - Because of this eccentricity, pure twisting about the shear center produces minor-axis flexure, and
+    minor-axis bending produces twisting.
+  - The governing differential equations are coupled:
+      (N - Ncr,y) * (N - Ncr,T) - beta * N^2 = 0
+  - The coupled eigenvalue Ncr,FT is always strictly less than both pure flexural (Ncr,y) and pure
+    torsional (Ncr,T) buckling loads.
+
+Q6: How did you verify and validate your Python code?
+A6:
+  We executed a comprehensive three-way verification:
+  1. Detailed Manual Hand Calculations: Matched step-by-step Eurocode hand calcs for section C105 within
+     0.04% on gross area and 0.13% on intermediate plate slenderness.
+  2. CUFSM Finite Strip Signature Curves: Validated that our analytical critical stresses align with the
+     signature curve dips: Local mode (L_cr = 70 mm, sigma_cr,l = 80.2 MPa vs 78.4 MPa CUFSM, 2.3% error)
+     and Distortional mode (L_cr = 315 mm, sigma_cr,s = 108.9 MPa vs 104.2 MPa CUFSM, 4.5% error).
+  3. Experimental Benchmarks (Ye et al. 2018): Benchmarked across 36 laboratory tested columns.
+     Our code achieved a mean ratio of 1.037 (R^2 = 0.988, COV = 9.6%) against published Eurocode capacities,
+     and a mean ratio of 0.674 against physical test failure loads, proving safe, conservative design.
+
+Q7: Why does the code predict lower capacity than the laboratory test failure load (Ned / Pu,Test = 0.674)?
+A7:
+  - This 32.6% conservative margin is intentional and standard in structural design:
+    1. Post-Buckling Membrane Action: Physical plates develop membrane tension fields that carry extra load
+       beyond theoretical elastic plate stability limits.
+    2. Work Hardening at Corners: Cold-roll forming induces localized plastic strain that elevates yield
+       strength by 25% to 40% at the corners, which design codes conservatively ignore (using nominal f_y).
+    3. Code Safety Calibration: Eurocode reduction factors (rho, chi) are calibrated as lower-bound envelopes
+       to protect structures against initial geometric imperfections and residual stresses.
+
+Q8: What is the economic and industrial significance of this Python software?
+A8:
+  - Commercial FEA licenses (Abaqus/ANSYS) cost $20,000 to $28,000/year, and structural suites (STAAD.Pro)
+    cost $4,500 to $7,500/year while struggling with iterative cold-formed neutral axis shifts.
+  - Hand calculating a single section takes 45 to 60 minutes.
+  - Our Python software is 100% free and open-source, runs on any laptop, and processes 79 sections in
+    4.2 seconds (over 50,000x faster than manual design).
+  - Developed in collaboration with SEAS-Homes for modular precast lightweight housing optimization.
+
+====================================================================================================
+END OF PROJECT REVIEW HANDBOOK - ALL RIGHTS RESERVED (BCLE497J 2026-2027)
+====================================================================================================
+

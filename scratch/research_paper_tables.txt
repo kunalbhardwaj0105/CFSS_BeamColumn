@@ -1,0 +1,1099 @@
+=== PAGE 1 ===
+Contents lists available at ScienceDirect
+Thin-Walled Structures
+journal homepage: www.elsevier.com/locate/tws
+Full length article
+Experimental investigation of local- ﬂexural interactive buckling of cold-
+formed steel channel columns
+Jun Ye a,b, Iman Hajirasouliha a,⁎
+, Jurgen Becque a
+a Department of Civil and Structural Engineering, The University of She ﬃeld, She ﬃeld, UK
+b College of Civil Engineering and Architecture, Zhejiang University, China
+ARTICLE INFO
+Keywords:
+Cold-formed steel channel
+Axial compression test
+Buckling mode interaction
+Imperfection measurements
+ABSTRACT
+This paper presents the results of a comprehensive experimental programme aimed at studying the interaction of
+local and overall ﬂexural buckling in cold-formed steel (CFS) plain and lipped channels under axial compression.
+The results were further used to verify the accuracy of the current design procedures in Eurocode 3, as well as to
+evaluate the eﬀ ectiveness of a previously proposed optimisation methodology. A total of 36 axial compression
+tests on CFS channels with three di ﬀerent lengths (1 m, 1.5 m and 2 m) and four di ﬀerent cross-sections were
+conducted under a concentrically applied load and pin-ended boundary conditions. The initial geometric im-
+perfections of the specimens were measured using a specially designed set-up with laser displacement trans-
+ducers. Material tests were also carried out to determine the tensile properties of the ﬂat parts of the cross-
+sections, as well as the cold-worked corner regions. A comparison between the experimental results and the
+Eurocode 3 predictions showed that the eﬀ ective width approach combined with the P –M interaction equation
+proposed in Eurocode 3 to take into account the shift of the eﬀ ective centroid consistently provided safe results.
+However, the Eurocode 3 procedures were also quite conservative in predicting the capacity pertaining to local-
+global interaction buckling, especially for plain channels. Furthermore, the experimental data con ﬁrmed the
+results of an optimisation study and demonstrated that the optimised CFS columns exhibited a capacity which
+was up to 26% higher than the standard channel with the same amount of material taken as a starting point.
+1. Introduction
+Cold-formed steel (CFS) structural elements have traditionally been
+employed as secondary load-carrying members in a wide range of ap-
+plications, such as roof purlins, wall girts, stud walls and cladding. In a
+more recent trend, CFS elements are also increasingly being used as
+primary structural members, especially in low- to mid-rise multi-storey
+buildings [19] and portal frames with short to intermediate spans
+[24,25]. Compared to their hot-rolled counterparts, CFS members can
+potentially provide more economical and e ﬃcient design solutions due
+to several advantages, such as a light weight, a high ﬂexibility in ob-
+taining various cross-sectional shapes, a highly adaptable manu-
+facturing process with relatively little waste, and easier and faster
+construction. However, as a result of the nature of the manufacturing
+process, CFS components are limited in wall thickness (usually to less
+than 6– 8 mm), which makes them more susceptible to local, distor-
+tional and global buckling, as well as their interactions. Fig. 1 illustrates
+some of these modes for the case of a lipped channel.
+The theoretical underpinnings of local- ﬂexural interactive buckling
+were ﬁrst established by van der Neut [36] on the basis of an idealized
+column made of a perfectly elastic material, which consisted only of
+two ﬂanges supported along both longitudinal edges by inﬁ nitely thin
+webs. The importance of Van der Neut's work lies in the fact that it
+provided clear and important insights into the mechanics of local-
+overall interaction buckling and its repercussions on the column curve
+(indicating the column capacity as a function of the overall slender-
+ness). The work, in combination with Van der Neut's later paper [37],
+also conclusively demonstrated that the sensitivity of the column ca-
+pacity to both local and global imperfections becomes very pronounced
+when the critical stresses of both modes are of the same magnitude.
+In previous experimental research Young and Rasmussen [44,45,46]
+investigated the ultimate capacity of plain and lipped channel CFS
+columns with pinned and ﬁxed-ended boundary conditions. Their re-
+sults showed that the shift of the e ﬀective centroid caused by local
+buckling of the column did not induce additional overall bending in
+ﬁxed-ended columns, while this phenomenon was obvious in pin-ended
+columns. The e ﬀect of the local support conditions on the local- ﬂexural
+interactive behaviour of ﬁxed-ended plain channels was further
+https://doi.org/10.1016/j.tws.2018.01.020
+Received 7 July 2017; Received in revised form 6 December 2017; Accepted 14 January 2018
+⁎ Corresponding author.
+E-mail address: i.hajirasouliha@sheﬃeld.ac.uk (I. Hajirasouliha).
+Thin-Walled Structures 125 (2018) 245–258
+Available online 22 February 2018
+0263-8231/ © 2018 The Authors. Published by Elsevier Ltd. This is an open access article under the CC BY license (http://creativecommons.org/licenses/BY/4.0/).
+T
+
+=== PAGE 2 ===
+investigated by Loughlan and Yidris [26] through numerical means. It
+was concluded that the plate end support conditions (either rotationally
+free or rotationally ﬁxed) have a signi ﬁcant e ﬀect on the column be-
+haviour, with rotationally free conditions necessary for the column to
+remain straight (with respect to overall ﬂexure) above the local buck-
+ling load.
+In a di ﬀerent study, the axial capacity of ﬁxed-ended CFS channel
+columns with inclined lips was investigated experimentally and nu-
+merically by Young and Hancock [43] and Young [42]. All test speci-
+mens were observed to fail by distortional buckling. The experimental
+data were used to evaluate the predictions of the North-American
+speciﬁcations for cold-formed steel [3] and the relevant Australian/
+New Zealand Standard [5]. It was found that the strength predictions of
+the Australian/New Zealand standard were generally conservative for
+CFS channel columns with inclined edge stiﬀ eners, while the North-
+American speci ﬁcations might lead to unsafe predictions for more
+slender ﬂanges. Zhang et al. [47] experimentally and numerically in-
+vestigated the e ﬀect of inclined edge sti ﬀeners on the capacity of pin-
+ended CFS lipped channels. Local, distortional and ﬂexural failure
+modes were observed, which often occurred in combinations. The ex-
+perimental results illustrated the e ﬀects of both the stiﬀ ener inclination
+and the load eccentricity on the failure mode and the column capacity.
+Ungermann et al. [32,33,34] carried out compression test on welded
+plain channels made of S355 and S460. The channels were rather stocky
+in cross-section, with a thickness of 4 mm and depths of up to 200 mm
+and failed in either local or local- ﬂexural interactive buckling. The
+authors also suggested improvements to the design procedure in
+EN1993-1–3 [15] for plain channels.
+In another study a series of 36 stainless steel lipped channel columns
+were tested between pinned ends by Becque and Rasmussen [11]. All
+specimens were observed to fail in local- ﬂexural interactive buckling.
+The experimental programme was followed by numerical parametric
+studies [12] which led to the proposal of Direct Strength design equa-
+tions for stainless steel thin-walled columns [10].
+More recently, CFS channel columns with intermediate V-shaped
+web sti ﬀeners and return lip stiﬀ eners were tested between pin-ended
+boundary conditions by Wang et al. [38]. The results of the investiga-
+tion indicated that a combination of web and edge sti ﬀeners have the
+potential to increase the ultimate strength of CFS channel columns by
+up to 70%. These results highlight the scope for optimisation research
+on CFS structures and the potential bene ﬁts which can be gained from
+developing cross-sectional shapes with improved structural capacity.
+An aspect of optimisation was therefore included in the research pre-
+sented in this paper.
+Previous optimisation research in the area of CFS has been carried
+out by, among others, Adeli and Karim [2], Magnucka-Blandzi [28] and
+Lee et al. [23,22]. Furthermore, Ma et al. [27] used Genetic Algorithms
+to develop optimised CFS channel cross-sections for use in compression
+or bending, while Ye et al. [40] used Particle Swarm Optimisation to
+obtain optimum CFS channel beams. In a follow-up study, Ye et al. [41]
+showed that more e ﬃcient cross-sections can be obtained by using
+segmentally folded ﬂanges.
+The experimental work presented in this paper encompassed 36
+tests on CFS channel columns, which were conducted at the Heavy
+Structures Laboratory at the University of She ﬃeld. Cross-sections ob-
+tained through the optimisation procedure previously presented by Ye
+et al. [40], as well as non-optimum ‘standard’ sections were tested in
+order to contrast the results. All tested specimens, however, were
+manufactured using the same coil width and thickness. The CFS col-
+umns were loaded concentrically using pin-ended boundary conditions
+and failed by the interaction of local instability and ﬂexural buckling
+about the minor axis. The main aims of the experimental programme
+can be summarized as follows: (a) to study the interaction of local and
+overall ﬂexural buckling in lipped and plain CFS channels under axial
+compression, (b) to verify the e ﬃciency of the optimisation framework
+proposed in previous work by the authors [40] as a viable approach for
+more eﬃcient design of CFS elements, and (c) to assess the accuracy of
+the design procedures adopted in Eurocode 3 [14–16] over a range of
+geometries.
+2. Specimen geometry
+In the design of the test specimens an optimisation framework was
+employed which was previously developed by the authors [40,41],
+which makes use of a Particle Swarm Optimisation. The total developed
+length of the cross-section (coil width) and the thickness (and conse-
+quently the total amount of material) were kept constant in the opti-
+misation process. In order to apply the framework to pin-ended CFS
+columns, the following objective function needed to be maximized:
+⎜⎟= ⎛
+⎝ +
+⎞
+⎠
+N Ne Mmax 1
+(1/ ) ( / )
+Ed
+bR d N bR d, 0.8 , 0.8
+1.25
+(1)
+In the above equation N b,Rd and M b,Rd denote the member re-
+sistances in pure compression and pure bending about the minor axis,
+respectively, while e N is the shift of the e ﬀective centroid caused by
+local/distortional buckling. The column capacity N Ed thus accounts for
+the additional bending caused by the shift of the e ﬀective centroid,
+while Eq. (1) results directly from the moment-axial force interaction
+equation prescribed by Clause 6.2.5 of EN1993-1 –3 [15].
+It is noted that the calculation of the cross-sectional bending capa-
+city Mb,Rd in Eq. (1), based on the e ﬀective width concept, is iterative in
+nature. Indeed, the location of the neutral axis of the e ﬀective cross-
+section, which determines the stress pro ﬁle over the cross-section and
+consequently the e ﬀective area of the web, is initially unknown.
+However, the Eurocode allows the designer to avoid iterations by spe-
+cifying in Clause 6.1.4.1 that the stress ratio ψ (deﬁned as the ratio of
+the stresses at the extremities of the web) may be based on an initial
+location of the neutral axis which results from accounting for the ef-
+fective parts of the compression ﬂange, but assuming the web to be fully
+eﬀective. Using this ψ ratio the e ﬀective area of the web can be de-
+termined, after which the location of the neutral axis is re-calculated.
+After this initial iteration, further iterations are optional rather than
+Fig. 1. Buckling modes of a lipped channel: (a) local, (b) distor-
+tional, (c) global and (d) local- ﬂexural interactive modes.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+246
+
+=== PAGE 3 ===
+obligatory.
+In lipped channel sections, the calculation of the pure compressive
+capacity N b,Rd is also iterative, due to the potential occurrence of dis-
+tortional buckling. Clause 5.5.3.2(9) of the Eurocode speci ﬁes that, in a
+ﬁrst step, the e ﬀective area of the lip- ﬂange sti ﬀener assembly may be
+calculated using the yield stress of the material f y. In subsequent
+iterations, this stress is reduced to χd.fy, where the reduction factor χd
+is calculated based on the critical stress of the e ﬀective parts of the lip-
+ﬂange assembly, considered as a column on an elastic foundation.
+However, the Eurocode clearly states that these additional iterations are
+again optional.
+In the optimisation process described above full iterations to con-
+vergence were carried out in the determination of M b,Rd and Nb,Rd. The
+following design constraints were also considered in the optimisation
+process:
+≤≤≤b tc th t/6 0 , /5 0 , /5 0 0 (2)
+≤≤cb0.2 / 0.6 (3)
+≤c 25 (4)
+where h is the cross-section depth, t is the thickness, b is the ﬂange
+width and c is the lip width. Eq. (2) represent the limits on the width-to-
+thickness ratios set by the Eurocode (EN 1993 –1-3 [15]), while Eq. (3)
+is imposed by Clause 5.2.2 of the Eurocode. Eq. (4) is a practical
+manufacturing constraint which was determined in consultation with
+the industrial partner of the project, who had limited ﬂexibility in
+adapting the existing cold-rolling line to the production of studs with
+new cross-sections. While these constraints might prevent a global op-
+timum being reached, they illustrate very well the capabilities of the
+previously proposed optimisation framework to incorporate various
+practical limitations.
+The optimisation was conducted for pin-ended columns with a
+length Le = 1.5 m. This was deemed to be the most practically relevant
+length as it constitutes the e ﬀective length of studs with a storey height
+of 3 m and one row of intermediate rods at mid-height. Additional
+optimisations were carried out for L e = 1.0 m and L e = 2.0 m and the
+results showed that the optimum cross-sectional dimensions did not
+vary signi ﬁcantly over these three lengths.
+Four diﬀerent cross-sections were considered in the test programme,
+of which the nominal dimensions (measured between outer surfaces)
+are presented in Fig. 2. All cross-sections had the same nominal thick-
+ness =t mm1.5 and the same total developed length (or coil width)
+=lm m337 . The four types of cross-sections were labelled A-D. Cross-
+section A is a standard commercially available cross-section which
+provided a basis for comparison. Section B is the optimum solution with
+the highest capacity for L e = 1.5 m, subject to the constraints in Eqs.
+(2)–(4). Section D is a lipped channel section with an intermediate
+depth relative to sections A and B and with randomly chosen dimen-
+sions, but the same coil width. Section C is a plain channel with ran-
+domly chosen dimensions, but the same coil width.
+For each cross-section three di ﬀerent column lengths
+=Lm m a n d m1.0 , 1.5 2.0e were tested. In order to gain increased
+conﬁdence in the results and reduce the in ﬂuence of natural statistical
+variations in parameters such as the material properties, three columns
+were tested for each cross-section and length, leading to a total of 36
+specimens. Tables 1– 4 list the measured dimensions of the test speci-
+mens, using the nomenclature illustrated in Fig. 2. The reported di-
+mensions are the average values of multiple measurements. The symbol
+r indicatestheouterradiusoftheroundedcorner,while L isthelength
+of the column. The calculated gross cross-sectional area is denoted by
+Ag and is also listed in Tables 1– 4. Each specimen was labelled ac-
+cording to its cross-section (A, B, C or D), followed by the nominal
+length of the column in mm and ‘a′, ‘b′ or ‘c′ to indicate repeat tests.
+The software package CUFSM [29], which implements the ﬁnite
+strip method, was used to determine the critical elastic buckling stresses
+of each type of cross-section, as shown in Fig. 3. The local and distor-
+tional buckling stresses and their corresponding buckle half-wave
+lengths are listed in Table 5. It is seen that the local buckling stress is
+critical for all cross-sections and is always signi ﬁcantly smaller than the
+yield stress of approximately 440 MPa. It is also seen that the distor-
+tional buckling stress signi ﬁcantly exceeds the local buckling stress for
+all cross-sections. It is noted that Section C is a plain channel (see
+Fig. 2), for which distortional buckling does not occur. The elastic
+ﬂexural (Euler) buckling stresses are also indicated in the diagrams for
+various column lengths. It is seen that, even for the longest columns, the
+Euler stress exceeds the local buckling stress, enabling local- ﬂexural
+interaction. However, this interaction is expected to severely reduce the
+stress at which overall buckling occurs to well below the Euler stress
+due to the erosion of the overall bending stiﬀ ness resulting from local
+buckling.
+3. Material properties
+All specimens were manufactured using a conventional press-
+braking process. Tensile coupons were cut from the ﬂat portions of all
+four cross-section types in order to determine their material properties
+(Fig. 4a). For each cross-section, one coupon was taken along the centre
+line of the web and another one along the centre line of the ﬂange. In
+order to investigate the e ﬀect of the cold-working resulting from the
+manufacturing process on the material properties, coupons were also
+cut from the rounded corner zones. These corner coupons were tested in
+pairs to avoid eccentric loading ( Fig. 4b). All coupons were cut from the
+end zones of the 1500 mm long columns after testing. The stresses
+during testing remained su ﬃciently low in these areas to justify this
+h
+b1
+c1
+b2
+c2
+64
+17
+175
+64
+17
+81
+125
+81
+2525
+200
+69
+69
+145
+70
+2525
+70
+r1 r2
+r3 r4
+4
+1.5
+4
+4
+4
+1.5
+1.5 1.5
+A
+B
+C
+D
+Fig. 2. Symbol de ﬁnitions and nominal cross-sectional dimensions.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+247
+
+=== PAGE 4 ===
+procedure. The ﬂat coupons had a gauge length of 57 mm and a width
+of 12.5 mm, while the corner coupons had a gauge length of 57 mm and
+a width of 6 mm. The coupons were tested in accordance with the
+speciﬁcations of the relevant European standard ISO E. 6892 –1 [17].
+Table 6 lists the values of the Young's modulus ( E), the 0.2% stress
+(σ0.2%), the tensile strength ( σu) and the elongation at fracture ( εu)
+measured over a gauge length of 50 mm. Fig. 5 also presents the mea-
+sured engineering stress-strain curves and the calculated true stress-
+strain curves of a ﬂat coupon (A02F) and a pair of corner coupons
+(B03C and B04C).
+4. Imperfection measurements
+The stability of thin-walled CFS members may in some cases be
+signiﬁcantly a ﬀected by the presence of geometric imperfections,
+especially when coupled instabilities are involved. The magnitude and
+the shape of the imperfections of each specimen were therefore re-
+corded before testing. The test set-up shown in Fig. 6 was used for this
+purpose. A laser was mounted on an aluminium cross beam, which was
+moved in the longitudinal direction of the frame at a constant speed by
+an electrical motor. A second electrical motor allowed the laser to move
+in the perpendicular direction along the aluminium beam, thus en-
+abling the laser to cover a rectangular surface area. The laser was able
+to measure the distance to the surface of the test specimens with an
+accuracy of 0.0075 mm. The laser moved along high precision bars with
+minimal tolerances and its ability to maintain a level measuring plane
+was veri ﬁed against measurements of the nominally ﬂat table
+Table 1
+Measured dimensions and calculated gross area of specimens with cross-section A.
+Specimen L (mm) r (mm) t (mm) h (mm) b1 (mm) c1 (mm) b2 (mm) c2 (mm) Ag (mm2)
+A1000-a 1000.1 4.2 1.51 174.94 64.45 17.72 64.09 18.21 485.18
+A1000-b 1000.0 4.0 1.52 174.85 64.23 17.76 64.13 17.62 487.62
+A1000-c 1000.0 4.1 1.50 174.89 64.27 17.82 64.12 17.51 481.16
+A1500-a 1499.8 4.3 1.53 175.23 64.35 17.80 64.15 17.82 490.98
+A1500-b 1500.0 4.1 1.50 174.97 63.84 18.50 63.68 17.03 480.31
+A1500-c 1500.0 4.0 1.53 174.90 64.17 17.74 64.24 17.46 490.57
+A2000-a 1999.8 4.1 1.52 175.62 63.86 18.86 64.09 18.11 490.28
+A2000-b 2000.0 4.1 1.50 175.40 64.12 17.48 64.10 17.98 489.51
+A2000-c 2000.1 4.0 1.51 175.33 64.74 18.57 64.23 16.77 486.15
+Average 4.1 1.52 175.13 64.22 18.03 64.09 17.61 486.86
+St. deviation 0.1 0.01 0.28 0.28 0.48 0.16 0.48 4.01
+Table 2
+Measured dimensions and calculated gross areas of specimens with cross-section B.
+Specimen L (mm) r (mm) t (mm) h (mm) b1 (mm) c1 (mm) b2 (mm) c2 (mm) Ag (mm2)
+B1000-a 1000.2 4.2 1.52 125.07 81.15 25.91 81.15 25.60 487.52
+B1000-b 1000.0 4.0 1.52 125.19 80.74 25.69 80.74 25.31 486.24
+B1000-c 1000.1 4.3 1.48 125.27 81.13 25.70 80.74 25.41 473.91
+B1500-a 1500.0 4.1 1.51 125.06 81.08 26.00 80.64 25.60 483.91
+B1500-b 1500.4 4.3 1.52 125.11 81.09 26.55 80.60 25.46 491.79
+B1500-c 1500.1 4.0 1.53 125.24 80.74 25.94 80.88 26.51 491.79
+B2000-a 2000.1 4.3 1.49 125.26 80.75 25.65 80.94 26.44 478.16
+B2000-b 2000.3 4.0 1.52 125.42 81.83 26.09 81.56 24.94 489.52
+B2000-c 2000.1 4.2 1.52 125.31 81.68 26.16 81.06 25.73 489.13
+Average 4.2 1.51 125.22 81.13 25.96 80.92 25.67 485.77
+St. deviation 0.13 0.02 0.12 0.40 0.28 0.30 0.51 6.16
+Table 3
+Measured dimensions and calculated gross areas of specimens with cross-section C.
+Specimen L (mm) r (mm) t (mm) h (mm) b1 (mm) b2 (mm) Ag (mm2)
+C1000-a 1000.1 4.2 1.53 199.84 69.23 69.47 504.11
+C1000-b 1000.1 4.3 1.52 199.60 69.30 70.32 501.65
+C1000-c 999.8 4.0 1.53 199.85 69.53 69.44 504.74
+C1500-a 1500.0 4.1 1.53 199.87 69.48 70.44 506.07
+C1500-b 1500.1 3.9 1.53 199.66 70.30 69.43 505.71
+C1500-c 1500.2 3.8 1.52 199.90 69.83 69.53 502.42
+C2000-a 2000.4 4.2 1.51 199.82 70.55 69.52 499.61
+C2000-b 2000.3 4.1 1.52 199.83 70.50 69.52 502.92
+C2000-c 2000.0 4.0 1.49 199.92 69.57 69.48 492.04
+Average 4.1 1.50 199.80 69.80 69.70 502.14
+St. deviation 0.16 0.01 0.11 0.51 0.40 4.30
+Table 4
+Measured dimensions and calculated gross areas of specimens with cross-section D.
+Specimen L (mm) r (mm) t (mm) h (mm) b1 (mm) c1 (mm) b2 (mm) c2 (mm) Ag (mm2)
+D1000-a 1000.0 4.2 1.49 145.13 70.09 25.73 70.25 25.94 475.56
+D1000-b 1000.2 4.1 1.51 144.90 70.43 24.60 70.47 26.82 482.18
+D1000-c 1000.1 4.1 1.52 145.39 69.89 25.64 70.62 25.46 484.93
+D1500-a 1500.2 4.0 1.51 145.28 69.97 25.29 70.72 25.76 482.15
+D1500-b 1500.1 3.9 1.54 145.41 69.92 25.74 70.83 25.88 492.84
+D1500-c 1500.0 4.2 1.52 145.34 69.92 26.01 70.62 25.87 485.78
+D2000-a 2000.3 4.3 1.49 145.62 69.88 25.40 70.69 25.55 475.34
+D2000-b 2000.0 4.1 1.52 145.30 69.84 25.50 70.31 26.55 485.72
+D2000-c 2000.1 4.0 1.52 145.42 70.54 26.46 70.27 25.00 486.18
+Average 4.1 1.5 145.30 70.10 25.6 70.50 25.90 483.41
+St. deviation 0.12 0.02 0.20 0.26 0.51 0.21 0.55 5.47
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+248
+
+=== PAGE 5 ===
+underneath the frame in the absence of a test specimen. This ﬂat table
+was guaranteed to be grade 3, providing a surface with a deviation from
+ﬂatness of less than 0.06 mm (BS817 2008 [13]). During the measuring
+process, the translational speed of the laser was set to 5 mm/s, while the
+sampling rate was 5 Hz, resulting in one reading every millimetre.
+The imperfections were measured along ﬁve lines in each cross-
+section, as shown in Fig. 7. As an example, Fig. 8 shows the measured
+imperfections of specimen A2000-b along lines ① to ⑤. The readings
+recorded along lines ①, ② and ③ provided information about the
+imperfections relevant for overall ﬂexural buckling and local buckling
+of the web, while the readings along lines ④ and ⑤ provided data on the
+imperfections a ﬀecting the distortional buckling mode. More speci ﬁ-
+cally, the local imperfection was calculated by subtracting the average
+reading along lines ① and ③ from the readings taken along line ②. The
+overall imperfection was calculated as the average reading along lines ①
+and ③ at mid-height of the column. For the lipped channels, the dis-
+tortional imperfection was equated to the maximum reading along lines
+④ and ⑤. The maximum amplitudes of the recorded local, distortional
+and overall imperfections in the tested columns are provided in Table 7.
+The results indicate that the maximum out-of-plane imperfections en-
+countered in the webs of the channels were of the order of 0.96 mm,
+while the lip- ﬂange junctions of the lipped channels exhibited im-
+perfections of up to 1.43 mm. The ﬂange tips of the plain channels
+displayed out-of-plane imperfections of up to 1.60 mm.
+5. Column tests
+All 36 CFS columns (listed in Tables 1 to 4) were loaded con-
+centrically, while using pin-ended boundary conditions about the minor
+Fig. 3. Signature curves obtained from CUFSM for cross-sections A, B, C and D.
+Table 5
+Local and distortional buckling stresses and their corresponding buckle half-wave lengths.
+Sections Buckle half-wave
+length ( mm)
+Buckling stress ( MPa) Experimental
+buckling stress
+(MPa)
+Local Distortional Local Distortional
+A 120 700 79.5 198.7 87.1
+B 100 1000 143.6 270.7 140.7
+C 200 – 46.8 – 40.0
+D 120 900 111.3 282.0 104.8
+Fig. 4. Tensile material tests for: (a) ﬂat coupons (b) corner
+coupons.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+249
+
+=== PAGE 6 ===
+axis. Fig. 9(a) illustrates the hinge assemblies used in the experimental
+set-up. The location of the minor centroidal axis was scribed onto the
+ﬂanges of each specimen and the same axis was also indicated by a
+scribed line on the top plates of the hinge assemblies, facilitating exact
+alignment. Four steel dowels were bolted into the top plates as an ad-
+ditional measure in order to hold the corners of the channel in place and
+prevent possible slip. Fig. 9(b) shows the holes used to accommodate
+the dowels for the four di ﬀerent types of cross-sections. The distance
+between the horizontal axis of the hinge and the top surface of the plate
+was measured to be 44 mm. Thus, the e ﬀective length Le of each column
+could be calculated by adding 88 mm to the measured specimen length
+L, in an approach similar to [11].
+Fig. 10 illustrates the complete test set-up. A total of seven LVDTs
+(Linear Voltage Di ﬀerential Transducers) were used to monitor the
+specimen displacements. The axial shortening and the end rotations of
+the specimens were calculated from the readings of LVDTs T1, T2, B1
+Table 6
+Tensile properties of ﬂat segments and corner regions.
+Sections Coupon Type E (MPa) σ0.2% (MPa) σu (MPa) εu (%)
+A1500A A01F Flat 196057 447.0 524.8 18.8
+A02F Flat 195355 448.5 525.9 18.1
+A03C Corner 221076 525.8 591.3 6.5
+A04C
+B1500A B01F Flat 196194 440.3 524.9 20.1
+B02F Flat 203486 441.2 522.1 18.2
+B03C Corner 211164 529.6 590.5 6.5
+B04C
+C1500B C01F Flat 208443 453.1 531.7 18.9
+C02F Flat 205302 459.0 533.8 20.9
+C03C Corner 218921 530.7 579.6 6.6
+C04C
+D1500A D01F Flat 200226 453.9 531.8 20.7
+D02F Flat 193743 448.5 526.0 19.3
+D03C Corner 205742 525.6 581.1 5.9
+D04C
+Fig. 5. Stress–strain curves of the ﬂat (A02F) and corner coupons (B03C and B04C tested
+as a pair).
+Fig. 6. Imperfection measurement set-up.
+Fig. 7. Locations of the imperfection measurements.
+Fig. 8. Typical imperfection proﬁ le.
+Table 7
+Maximum amplitudes of local, distortional and overall imperfections in tested columns
+(in mm).
+Specimen Local Distortional Overall
+A1000-a 0.17 0.22 0.09
+A1000-b 0.24 0.14 0.12
+A1000-c 0.18 0.32 0.22
+A1500-a 0.18 0.38 0.37
+A1500-b 0.24 0.26 0.13
+A1500-c 0.27 0.41 0.06
+A2000-a 0.96 0.90 0.08
+A2000-b 0.23 1.30 0.07
+A2000-c 0.54 1.02 0.64
+B1000-a 0.29 0.38 0.02
+B1000-b 0.26 0.26 0.01
+B1000-c 0.27 0.28 0.02
+B1500-a 0.31 0.69 0.08
+B1500-b 0.29 0.46 0.18
+B1500-c 0.29 0.72 0.09
+B2000-a 0.26 1.03 0.14
+B2000-b 0.27 1.02 0.01
+B2000-c 0.22 1.03 0.47
+C1000-a 0.28 0.52 0.11
+C1000-b 0.19 0.63 0.04
+C1000-c 0.12 0.49 0.15
+C1500-a 0.22 0.74 0.07
+C1500-b 0.16 0.86 0.36
+C1500-c 0.27 0.78 0.19
+C2000-a 0.24 1.60 0.02
+C2000-b 0.19 1.57 0.47
+C2000-c 0.17 1.29 0.45
+D1000-a 0.21 0.31 0.04
+D1000-b 0.17 0.29 0.20
+D1000-c 0.22 0.34 0.11
+D1500-a 0.20 0.50 0.10
+D1500-b 0.22 0.62 0.28
+D1500-c 0.19 0.56 0.17
+D2000-a 0.31 1.43 0.13
+D2000-b 0.27 0.83 0.62
+D2000-c 0.18 1.04 0.04
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+250
+
+=== PAGE 7 ===
+and B2. The lateral displacements at mid-height, as well as any possible
+twisting, were recorded by LVDTs M1 and M2. B3 was used to monitor
+any unexpected displacement of the base.
+Previous studies (e.g. [11]) have shown that the ultimate capacity
+and the behaviour of CFS columns are sensitive to the value of the in-
+itial load eccentricity when local-overall interactive buckling is in-
+volved. While the test specimens in the current study were accurately
+positioned in the set-up with the assistance of the scribed lines and the
+dowels on the end plates, a select number of specimens were also in-
+strumented with strain gauges at mid-height in order to allow an ac-
+curate veri ﬁcation of the initial load eccentricity. Fig. 11 shows the
+locations of those strain gauges, as well as the LVDTs at mid-height of
+the specimens. In calculating the initial load eccentricity it was assumed
+that the column material behaves in a linear elastic way during the
+initial stages of loading and that plane sections remain plane after
+bending. These assumptions led to the following equation for the initial
+load eccentricity e0 at mid-height [9]:
+⎜⎟= ⎛
+⎝
+−
++
+⎞
+⎠
+− +e I
+A
+εε
+yε yε
+DD
+2
+x
+0
+12
+2 1 1 2
+12
+(5)
+whereε1 is the average reading from strain gauges SG1 and SG2, ε2 is the
+average reading from strain gauges SG3 and SG4, and y 1 and y2 are the
+distances from the minor centroidal axis of the section to the extreme
+ﬁbres where the readings of ε1 andε2, respectively, were taken. Ix and A
+are the second moment ofarea about the minor centroidal axis and the
+cross-sectional area, respectively. D1 and D2 are the lateral displace-
+ment readings from LVDTs M1 and M2, positioned as shown in Fig. 9.I t
+is noted that >e 00 indicates an eccentricity of the load towards the
+web.
+An Amsler Universal Testing Machine with 2000 kN capacity was
+used to apply the compressive load, which was measured by a load cell
+with a range of 150 kN. The specimens were tested in a load controlled
+regime with a constant loading rate of 5 kN/ min. However, the des-
+cending branch of the load-shortening curve could still be obtained
+through a controlled release of the hydraulic pressure at an approx-
+imate rate of 5 kN / min . The experiment was terminated when the load
+reached less than 20% of the peak load on the descending path.
+Fig. 9. Specimen boundary conditions.
+Fig. 10. Test set-up.
+Fig. 11. Location of strain gauges and LVDTs at column mid-height.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+251
+
+=== PAGE 8 ===
+6. Test results and discussion
+All 36 specimens were observed to exhibit local buckling ﬁrst, fol-
+lowed by eventual failure by interaction of local and overall ﬂexural
+buckling about the minor axis. No distortional buckling was visually
+observed in any of the selected cross-sections, even at advanced stages
+in the post-peak behaviour. In the ﬁnal stages of the tests, the local
+buckling deformations localized in an area near mid-height and a yield
+line mechanism was seen to form. Figs. 12 and 13 display the failed
+shapes of the 1 m long specimens with type B and C cross-sections.
+Local buckling causes a shift of the e ﬀective centroid in a mono-
+symmetric section, which consequently introduces additional bending
+when the column is pin-ended. In the tested lipped channel sections, the
+web constituted the most slender plate element in the cross-section and
+therefore triggered local buckling, with the e ﬀective centroid shifting
+away from the web. This was con ﬁrmed by the experimental observa-
+tion that all lipped channel columns bent out towards their lips after
+buckling locally ( Fig. 12). On the other hand, in the plain channels the
+ﬂanges were the more slender elements, leading to a shift of the ef-
+fective centroid towards the web. This was again in agreement with the
+experimental observation that the plain channels consistently buckled
+towards the web in ﬂexure, as shown in Fig. 13.
+The ultimate capacities obtained for all specimens are listed in
+Tables 8– 11, while the measured load-shortening curves of selected
+columns are presented in Fig. 14 . The dashed lines shown in Fig. 14
+indicate the local buckling loads, as experimentally observed from the
+sudden change in sti ﬀness in the load-shortening diagram. The corre-
+sponding local buckling stresses are presented in Table 5, where they
+are compared to the previously calculated (elastic) values. It is seen that
+the results compare very well and on average there is 8.5% di ﬀerence
+between the two values.
+In general, good agreement was obtained within each set of repeat
+tests, with the ultimate capacities typically varying by less than 7%
+from the average. As an example, Fig. 15 compares the load-displace-
+ment curves of the three CFS columns with cross-section B and a
+nominal length of 1 m. It is seen that the di ﬀerent sets of experimental
+results agree very well over the whole load-deformation history.
+Fig. 16 shows the axial load vs. the lateral displacement at mid-
+height of specimens A1000-a, A1000-b, A1500-a, A1500-b, A2000-a
+and A2000-b, as measured by LVDTs M1 and M2. The readings of both
+LVDTs are consistent, which indicates that the cross-sections were not
+subject to twisting. The diagrams in Fig. 16 indicate that the columns
+remained straight up to a load of approximately 45 kN. This is con-
+sistent with the load identi ﬁed in Fig. 14 as the local buckling load of
+the Type A specimens. Fig. 16 also shows that the columns underwent
+increasing lateral displacements above the local buckling load, which
+resulted from the additional bending induced by the shift of the e ﬀec-
+tive centroid.
+Fig. 17 shows the strain gauges readings obtained for some of the
+test specimens (A1000-a, A1500-a and A2000-a). These strain gauges
+readings were used to determine the initial load eccentricities with the
+help of Eq. (5) and the results are listed in Tables 8– 11 for all relevant
+specimens. It is seen that very consistent values were obtained within
+each group of cross-sections, with average values of −1.75 mm,
+−1.35 mm, 0.70 mm and −1.64 mm for cross-sections A, B, C and D,
+respectively. The consistency of these values indicates the likelihood of
+a small systemic error caused by an o ﬀset between the alignment tools
+(dowels and scribed lines) and the axis of the hinge. It can therefore be
+expected that the non-strain gauged specimens were subject to an initial
+eccentricity of similar magnitude. This initial misalignment was, how-
+ever, quite small.
+7. Accuracy of Eurocode 3 design procedure
+The experimental data was used to evaluate the accuracy of the
+Eurocode 3 (EN1993-1 –3 [15]) design procedures for CFS channel
+columns. Tables 8–11 compare the experimental results to the Eurocode
+3 predictions, which were obtained using Eq. (1). As previously dis-
+cussed in Section 2, an iterative procedure is needed to calculate the
+eﬀective cross-sectional properties. A minimum amount of iterations is
+prescribed by the Eurocode, with full iterations being optional. For the
+sake of comparison the ultimate capacities of the specimens in this
+study were calculated both with full and with minimum iterations. The
+corresponding results are listed in Tables 8– 11 as P u1 and P u2, respec-
+tively. The actual measured dimensions and the material properties
+obtained from the coupon tests were used in the Eurocode calculations.
+Intermediate results of the calculations are presented in Table A1 in
+Appendix A .
+The results in Tables 8– 11 show that reasonable agreement was
+Fig. 12. Failure modes of 1 m long columns with
+type B cross-section.
+Fig. 13. Failure modes of 1 m long columns with type C cross-section.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+252
+
+=== PAGE 9 ===
+achieved between the experimentally obtained and the Eurocode pre-
+dicted capacities of the lipped channel columns, with the ratio of the
+Eurocode predicted values to the test results ranging from 0.67 to 0.89.
+The average value was 0.81 with a standard deviation of 0.05. It is also
+seen that little additional accuracy was achieved by conducting full
+iterations, with the results obtained after the minimum amount of
+iterations diﬀering by 2% on average from the ﬁnal results. This can be
+attributed to the fact that the ﬂanges of a lipped channel, when subject
+to a stress gradient under minor axis bending, are typically fully ef-
+fective due to their limited width-to-thickness ratios. Therefore, no
+iterations were required in the determination of M b,Rd. At the same
+time, fairly accurate values of the distortional reduction factor χd were
+obtained in the ﬁrst iteration, with subsequent iterations converging
+fast. The predicted shift of the e ﬀective centroid did also not change
+substantially after the initial iteration.
+It is noted that the Eurocode 3 equations predicted a small shift of
+the eﬀective centroid towards the web in the lipped channels of type B.
+This was contradicted by the experiment where, despite the fact that
+this shift would have been compounded by the initial load eccentricity,
+all channels of type B were observed to bend out towards the lips. This
+can be explained by the fact that the calculated shift towards the web
+was in large part due to a predicted loss of e ﬀective area in the ﬂange-
+lip assembly due to distortional buckling, while no distortional buckling
+was observed in the experiment. This contradiction can be explained by
+the fact that the Eurocode requires the e ﬀective cross-section to be
+calculated at the yield stress, rather than at the actual stress level. The
+occurrence of local- ﬂexural interactive buckling pre-empted the critical
+distortional buckling stress level from being reached in the actual tests.
+The direction of the predicted shift in channels B also implied that the
+minor axis bending capacity M b,Rd had to be calculated assuming ﬁrst
+yield to occur in the lips in compression, according to Clause 6.1.4.1 of
+EN1993-1–3 [15], using a linear stress diagram over the cross-section.
+In channels A and D, on the other hand, ﬁrst yield occurred in the lips in
+tension and the inelastic reserve capacity of the cross-section,
+calculated according to Clause 6.1.4.2, was taken into account.
+While reasonable predictions were obtained for the lipped channels,
+it is seen from Table 10 that the Eurocode 3 predictions were extremely
+conservative for plain channel sections (type C), for which the average
+ratio of the predicted values to the test results was only 0.38. This can
+mainly be attributed to the fact that the Eurocode requires the e ﬀective
+cross-section to be calculated at the yield stress, rather than at the ac-
+tual stress level as is common in other design standards, most notably
+the North-American speci ﬁcations [4] and the Australian/New Zealand
+standards AS/NZS 4600 [6]. While both approaches generally lead to
+comparable results for lipped channels, cross-sections with outstand
+elements (such as plain channels) may be disproportionately penalized
+by the requirement to calculate the e ﬀective cross-section at the yield
+stress, since an increased loss of e ﬀective area in the ﬂanges results in a
+comparatively large loss of second moment of area about the weak axis
+and, consequently, minor axis bending capacity. In an attempt to im-
+prove the predictions, Annex E of EN1993-1 –5 [16] was invoked, which
+allows the e ﬀective area to be calculated at the actual stress level σcom,
+rather than at the yield stress f y. The stress σcom thereby (con-
+servatively) needs to be taken as the maximum stress caused by the
+combination of actions (compression and bending) on the e ﬀective
+areas (Clause 4.4(4) of EN1993-1 –5) [16]. The calculations are iterative
+in nature and were carried out to full convergence. The results are listed
+as Pu3 in Table 10. This approach improved the Eurocode predictions to,
+on average, 76% of the test results, with a standard deviation of 0.08.
+The intermediate calculation results presented in Table A1 (Appendix
+A) show that calculating the e ﬀective area at the actual stress level has
+a dramatic in ﬂuence on the value of the minor axis bending capacity
+Mc,Rd, typically doubling its value, while it has a much more modest
+eﬀect on the pure column capacity N b,Rd. This con ﬁrms the above-
+mentioned reasons for the conservatism of the Eurocode in predicting
+the capacity of plain channel columns.
+It is worth noting that yet another alternative design approach is
+available for plain channels in EN1993-1 –3 [15] by invoking Annex D
+Table 8
+Ultimate capacities of specimens with cross-section A.
+Specimen Eccentricity e 0
+(mm)
+Tested capacity Pu
+(kN)
+EC3 with full iterations
+Pu1 (kN)
+Shift of e ﬀective
+centroid e1 (mm)
+EC3 with minimum
+iterations Pu2 (kN)
+Shift of e ﬀective
+centroid e2 (mm)
+Pu1/Pu Pu2/Pu
+A1000-a −1.74 99.8 78.5 2.7 78.5 2.7 0.78 0.78
+A1000-b X 98.3 79.4 2.4 79.3 2.4 0.81 0.81
+A1000-c X 98.7 77.8 2.3 77.7 2.3 0.79 0.79
+A1500-a −1.86 95.1 71.5 2.5 71.4 2.5 0.75 0.75
+A1500-b X 85.3 68.9 2.5 68.8 2.5 0.81 0.81
+A1500-c X 91.4 71.6 2.3 71.5 2.3 0.78 0.78
+A2000-a −1.63 78.4 59.6 2.9 59.6 2.9 0.76 0.76
+A2000-b X 75.8 58.7 2.4 58.6 2.4 0.77 0.77
+A2000-c X 88.8 59.8 2.3 59.8 2.3 0.67 0.67
+Average 0.77 0.77
+St. Dev. 0.04 0.04
+Table 9
+Ultimate capacities of specimens with cross-section B.
+Specimen Eccentricity e 0 (mm) Tested capacity
+(kN)
+EC3 with full iterations
+Pu1 (kN)
+Shift of e ﬀective
+centroid e1 (mm)
+EC3 with minimum
+iterations Pu2 (kN)
+Shift of e ﬀective
+centroid e2 (mm)
+Pu1/Pu Pu2/Pu
+B1000-a X 113.8 98.3 −1.0 104.2 −0.3 0.86 0.92
+B1000-b −1.27 110.3 98.1 −1.0 104.2 −0.3 0.89 0.94
+B1000-c X 107.7 92.2 −1.3 98.2 −0.5 0.86 0.91
+B1500-a −1.34 103.8 89.5 −1.1 94.7 −0.4 0.86 0.91
+B1500-b X 107.9 91.0 −1.1 96.1 −0.4 0.84 0.89
+B1500-c X 106.2 92.1 −1.1 97.3 −0.4 0.87 0.92
+B2000-a −1.44 99.6 78.7 −1.3 82.9 −0.5 0.79 0.83
+B2000-b X 101.6 81.9 −1.2 86.2 −0.5 0.81 0.85
+B2000-c X 105.3 82.0 −1.2 86.3 −0.5 0.78 0.82
+Average 0.84 0.89
+St. Dev. 0.04 0.04
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+253
+
+=== PAGE 10 ===
+to calculate the e ﬀective cross-section of outstand elements. The above
+conclusions regarding plain channels agree well with previous work by
+Young and Rasmussen [46] who concluded that the e ﬀective width
+concept leads to conservative predictions for pin-ended plain channels
+undergoing local- ﬂexural interaction, a fact which they attributed to
+the shift of the e ﬀective centroid being overestimated by the design
+standards relative to the experimentally measured values. This has
+encouraged other researchers [21,34] to propose modi ﬁcations to the
+Table 10
+Ultimate capacities of specimens with cross-section C.
+Specimen Eccentricity e 0 (mm) Tested capacity
+(kN)
+EC3 with full iterations
+Pu1 (kN)
+Shift of eﬀective centroid
+e1 (mm)
+EC3 at actual stress
+level Pu3 (kN)
+Shift of eﬀective centroid
+e3 (mm)
+Pu1/Pu Pu3/Pu
+C1000-a X 33.6 14.8 −10.0 26.3 −8.6 0.44 0.78
+C1000-b +0.79 43.8 14.4 −10.2 25.5 −8.8 0.33 0.58
+C1000-c X 42.7 14.7 −10.1 26.2 −8.6 0.34 0.61
+C1500-a +0.68 36.3 14.0 −10.2 26.5 −8.5 0.38 0.73
+C1500-b X 35.2 13.9 −10.2 26.5 −8.5 0.40 0.75
+C1500-c X 37.1 13.7 −10.2 26.1 −8.4 0.37 0.70
+C2000-a +0.63 33.1 12.7 −10.3 26.2 −8.1 0.38 0.79
+C2000-b X 31.7 12.9 −10.3 26.7 −8.0 0.41 0.84
+C2000-c X 33.8 12.3 −10.2 25.6 −8.0 0.37 0.76
+Average 0.38 0.73
+St. Dev. 0.03 0.08
+Table 11
+Ultimate capacities of specimens with cross-section D.
+Specimen Eccentricity e 0 (mm) Tested capacity
+(kN)
+EC3 with full iterations
+Pu1 (kN)
+Shift of e ﬀective
+centroid e1 (mm)
+EC3 with minimum
+iterations Pu2 (kN)
+Shift of e ﬀective
+centroid e2 (mm)
+Pu1/Pu Pu2/Pu
+D1000-a X 109.0 90.1 1.9 89.3 2.4 0.83 0.82
+D1000-b X 110.8 92.3 1.9 91.6 2.3 0.83 0.83
+D1000-c −1.81 109.3 92.8 2.0 92.1 2.4 0.85 0.84
+D1500-a −1.49 95.0 83.7 1.9 83.0 2.3 0.88 0.87
+D1500-b X 98.2 86.3 2.1 85.6 2.5 0.88 0.87
+D1500-c X 99.6 84.4 2.0 84.4 2.0 0.85 0.85
+D2000-a X 90.8 71.4 1.8 70.8 2.3 0.79 0.78
+D2000-b −1.63 97.8 73.4 2.1 72.8 2.5 0.75 0.74
+D2000-c X 89.6 73.8 2.0 73.2 2.4 0.82 0.82
+Average 0.83 0.82
+St. Dev. 0.04 0.04
+Fig. 14. Axial load versus end shortening curves of ‘a′ series specimens.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+254
+
+=== PAGE 11 ===
+Eurocode 3 design approach for plain channels.
+8. Evaluation of the optimisation process
+The experimental results also allowed an evaluation of the
+eﬃciency of the optimisation framework previously presented in [40].
+While section A is a standard commercially available cross-section and
+sections C and D are additional non-optimum solutions, section B is the
+lipped channel with the highest compressive capacity subject to the
+design and manufacturing constraints presented in Eqs. (2)–(4).I ti s
+seen from Tables 8– 11 that the experiments con ﬁrm the optimisation
+results and demonstrate that the channel B o ﬀers a considerably higher
+compressive capacity, with average increases of 18% and 7% over
+specimens A and D, respectively.
+9. Direct strength method
+The Direct Strength Method (DSM) provides an alternative design
+method to the e ﬀective width concept. It has seen a lot of development
+and gain in acceptance over the past few decades. The method found its
+origins in work by Hancock et al. [20] on the distortional buckling
+mode, but was further developed into the currently established form by
+Schafer and Peköz [31]. Although it is presently not supported by the
+Eurocode provisions, the DSM has been included in the North-American
+([4] – Appendix 1) and Australian/New Zealand [6] design standards
+for cold-formed steel structural members. An alternative form of a di-
+rect design method based on similar principles, called the E ﬀective
+Fig. 15. Comparison of axial load versus end shortening curves of specimens with cross-
+section B and nominal length of 1 m.
+Fig. 16. Axial load vs. lateral displacement at mid-height of specimens A1000-a, A1000-b, A1500-a, A1500-b, A2000-a and A2000-b.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+255
+
+=== PAGE 12 ===
+Section Method, was developed by Batista [7,8] and has been included
+in the Brazilian code [1]. The DSM can be seen as an extension of
+conventional column design for global buckling in that a slenderness
+parameter is deﬁ ned for the local and distortional buckling modes
+based on the yield stress and the elastic buckling stress of the particular
+mode. Explicit expressions, analogous to the column buckling curves,
+are then used to directly provide the capacity. It should be noted that
+the DSM in its current form also accounts for local-global interaction by
+replacing the yield stress in the deﬁ nition of the local slenderness by the
+inelastic column buckling stress. The DSM is straightforward in its
+principles and application, avoiding the calculation of e ﬀective section
+properties, which can be tedious for complex cross-sectional shapes
+including stiﬀ eners. However, it requires an elastic stability analysis to
+be carried out as part of the design process, for which freely or com-
+mercially available software tools typically based on the Finite Strip
+Method [18] or Generalized Beam Theory [30] can be used. Since the
+DSM is in essence a statistical method which requires validation of the
+proposed design equations against experimental and numerical data, it
+relies on the concept of pre-quali ﬁed sections. Section geometries which
+have not been included in the calibration of the design equations (and
+are thus not pre-quali ﬁed) consequently need to be designed with a
+higher safety factor [4]. Lipped channels without stiﬀ eners are pre-
+qualiﬁed, while plain channels are not.
+The test results presented in Section 5 were compared to the pre-
+dictions of the DSM equations presented in the North-American and
+Australian/New Zealand standards. The freely available software tool
+CUFSM [35] was used to calculate the elastic buckling stresses for the
+local and distortional modes. The DSM resulted in an average ratio of
+predicted to experimental capacity of 0.95 with a standard deviation of
+0.081 over the range of lipped channels A, B and D. Detailed results can
+be found in [39]. The DSM thus outperformed the EC3 design rules,
+which over the same data resulted in a ratio of predicted to experi-
+mental capacity of 0.81 with a standard deviation of 0.051.
+10. Conclusions
+A total of 36 CFS channel column tests, including four di ﬀerent
+cross-sectional geometries and three di ﬀerent lengths, were carried out
+with the aim of (a) investigating the interaction of the local and overall
+ﬂexural buckling modes, (b) verifying the accuracy of the relevant
+Eurocode 3 design procedures, and (c) assessing the e ﬃciency of a
+practical optimisation framework developed in previous studies. The
+specimens were tested under a nominally concentric load between pin-
+ended boundary conditions. The geometric imperfections were mea-
+sured with laser displacement transducers using a specially designed
+set-up. Material tests were also carried out to determine the properties
+of the ﬂat segments and the rounded corner regions of each cross-sec-
+tion type. Based on an analysis of the results, the following conclusions
+could be drawn:
+(1) The experiments were successful in achieving interaction between
+local buckling and ﬂexural buckling about the minor axis. Good
+agreement was obtained within each set of three nominally iden-
+tical tests, with the ultimate loads di ﬀering by less than 7% from the
+average.
+(2) Additional overall bending of the specimens, resulting from a shift
+of the e ﬀective centroid, was observed after the appearance of a
+local buckling pattern. Bending consistently occurred towards the
+web in the plain channels and towards the lips in the lipped
+channels.
+(3)
+The Eurocode 3 design procedures provided conservative predic-
+tions of the ultimate capacities of the pin-ended lipped channel
+columns, with an average ratio of the Eurocode predicted values to
+the test results of 0.81 and a standard deviation of 0.05. However,
+the Eurocode 3 predictions were extremely conservative for the
+plain channel columns, with an average ratio of the predicted to the
+measured capacities of just 0.38. The predictions were signi ﬁcantly
+improved by invoking Annex E of EN1993-1 –5 [16] and calculating
+the e ﬀective cross-section using the actual stress level, rather than
+the yield strength.
+(4) The ultimate capacities of the optimised CFS columns measured in
+the experiments were on average 19% higher than the capacities of
+the commercially available lipped channel with the same amount of
+material which was taken as a starting point. The results thus de-
+monstrate the e ﬀectiveness and reliability of the previously pro-
+posed optimisation model [40] in improving the compressive ca-
+pacity of CFS structural members and prove that the method can
+provide a practical tool for manufacturers and structural engineers.
+Acknowledgments
+This work was supported by EPSRC grant EP/L019116/1. The au-
+thors would like to thank the EPSRC for their ﬁnancial support. The
+authors also would like to express their gratitude to BW Industries for
+providing the test specimens free of charge.
+Fig. 17. Axial load versus measured strain (specimens A1000-a, A1500-a and A2000-a).
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+256
+
+=== PAGE 13 ===
+Appendix A
+See Table A1
+Table A1
+Predicted capacities according to the Eurocode: intermediate results.
+.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+257
+
+=== PAGE 14 ===
+References
+[1] ABNT NBR 14762, Steel structures, design of cold-formed members. Associação
+Brasileira de Normas Técnicas (in Portuguese), 2010.
+[2] H. Adeli, A. Karim, Neural network model for optimization of cold-formed steel
+beams, J. Struct. Eng., ASCE 123 (1997) 1535 –1543.
+[3] AISI, North American Cold-formed Steel Speci ﬁcation: Speci ﬁcation for the Design
+of Cold-formed Steel Structural Members, American Iron and Steel Institute,
+Washington, DC, USA, 2001 .
+[4] AISI, North American Speci ﬁcation for the Design of Cold-formed Steel Structural
+Members, American Iron and Steel Institute, Washington, DC, USA, 2016 .
+[5] AS/NZS, AS/NZS 4600: Cold-formed Steel Structures, Joint Technical Committee
+BD-082, Sydney, Australia, 1996 .
+[6] AS/NZS, AS/NZS 4600: cOld-formed Steel Structures, Joint Technical Committee
+BD-082, Sydney, Australia, 2005 .
+[7] E.M. Batista, Etude de la stabilité des proﬁ ls à parois minces et section ouverte de
+types U et C. Collection des publications de la Faculté des Sciences Appliquées no.
+119, University of Liège, 1989.
+[8] E.M. Batista, E ﬀective section method: a general direct method for the design of
+steel cold-formed members under local-global buckling interaction, Thin-Walled
+Struct. 48 (2010) 345 –356.
+[9] J. Becque, The Interaction of Local and Overall Buckling of Cold-formed Stainless
+Steel Columns, Ph.D. Thesis The University of Sydney, Sydney, Australia, 2008 .
+[10] J. Becque, M. Lecce, K.J.R. Rasmussen, The Direct Strength Method for stainless
+steel compression members, J. Constr. Steel Res. 64 (11) (2008) 1231 –1238.
+[11] J. Becque, K.J.R. Rasmussen, Experimental investigation of local-overall interaction
+buckling of stainless steel lipped channel columns, J. Constr. Steel Res. 65 (8 –9)
+(2009) 1677 –1684.
+[12] J. Becque, K.J.R. Rasmussen, A numerical investigation of local-overall interaction
+buckling of stainless steel lipped channel columns, J. Constr. Steel Res. 65 (8 –9)
+(2009) 1685 –1693.
+[13] British Standards, BS817: Speci ﬁcation for surface plates, UK, 2008.
+[14] CEN, EN1993-1-1 Eurocode3: Design of steel structures, Part 1.1: General rules and
+rules for buildings. European Committee for Standardization, Brussels, 2005.
+[15] CEN, EN1993-1-3 Eurocode 3: Design of steel structures, Part 1.3: Supplementary
+rules for cold formed members and sheeting. European Committee for
+Standardization, Brussels, 2006.
+[16] CEN, EN1993-1-5 Eurocode 3: Design of Steel Structures, part 1-5: Plated structural
+elements. European Committee for Standardization, Brussels, 2006.
+[17] CEN, ISO E. 6892-1 Metallic materials; Tensile testing Part 1: Method of test at room
+temperature. CEN Brussels. 2009, 2009.
+[18] Y.K. Cheung, Finite Strip Method in Structural Analysis, Pergamon Press, New York,
+1976.
+[19] L. Fiorino, O. Iuorio, R. Landolfo, Designing CFS structures: the new school BFS in
+Naples, Thin-Walled Struct. 78 (2014) 37 –47.
+[20] G.J. Hancock, Y.B. Kwon, E.S. Bernard, Strength design curves for thin-walled
+sections undergoing distortional buckling, J. Constr. Steel Res. 31 (2 –3) (1994)
+169–186.
+[21] J. Kalameya, Zur Tragfähigkeit von Druck- und Biegebeanspruchten C-Pro ﬁlen aus
+Stahl, Ph.D. Thesis University of Technology, Dortmund (in German), 2008 .
+[22] J. Lee, S.-M. Kim, H.-S. Park, Optimum design of cold-formed steel columns by
+using micro genetic algorithms, Thin-Walled Struct. 44 (2006) 952 –960.
+[23] J. Lee, S.-M. Kim, H.-S. Park, B.-H. Woo, Optimum design of cold-formed steel
+channel beams using micro Genetic Algorithm, Eng. Struct. 27 (2005) 17 –24.
+[24] J.B.P. Lim, D.A. Nethercot, Ultimate strength of bolted moment-connections
+between cold-formed steel members, Thin-Walled Struct. 41 (2003) 1019 –1039.
+[25] J.B.P. Lim, D.A. Nethercot, Finite element idealization of a cold-formed steel portal
+frame, J. Struct. Eng., ASCE 130 (2004) 78 –94.
+[26] J. Loughlan, N. Yidris, The local-overall ﬂexural interaction of ﬁxed-ended plain
+channel columns and the in ﬂuence on behaviour of local conditions at the con-
+stituent plate ends, Thin-Walled Struct. 81 (2014) 132 –137.
+[27] W. Ma, J. Becque, I. Hajirasouliha, J. Ye, Cross-sectional optimization of cold-
+formed steel channels to Eurocode 3, Eng. Struct. 101 (2015) 641 –651.
+[28] E. Magnucka-Blandzi, E ﬀective shaping of cold-formed thin-walled channel beams
+with double-box ﬂanges in pure bending, Thin-Walled Struct. 49 (2011) 121 –128.
+[29] B. Schafer. CUFSM software Version 3.12. Department of Civil Engineering, Johns
+Hopkins University, USA. 〈http://www.ce.jhu.edu/bschafer/cufsm/〉.
+[30] R. Schardt, Verallgemeinierte technische biegetheorie (Generalised beam theory),
+Springer Verlag, Berlin, Heidelberg, 1989 .
+[31] B.W. Schafer, T. Peköz. Direct Strength Prediction of Cold-Formed Steel Members
+using Numerical Elastic Buckling Solutions. Proceedings of the 14t h International
+Specialty Conference on Cold-Formed Steel Structures, St. Louis, Missouri, 69 −76.
+[32] D. Ungermann, B. Brune, S. Lübke, Experimental investigations on plain channels in
+coupled instabilities, Steel Constr. 5.2 (2012) 87 –92.
+[33] D. Ungermann, B. Brune, S. Lübke, Numerical and analytical investigations on plain
+channels in coupled instabilities, Steel Constr. 5.4 (2012) 205 –211.
+[34] D. Ungermann, S. Lübke, B. Brune, Tests and design approach for plain channels in
+local and coupled local- ﬂexural buckling based on eurocode 3, Thin-walled Struct.
+81 (2014) 108 –120.
+[35] B.W. Schafer, S. Adany, Buckling analysis of cold-formed steel members using
+CUFSM: conventional and constrained ﬁnite strip methods. Proceedings of the
+eighteenth international specialty conference on cold-formed steel structures,
+Orlando, USA, 2006.
+[36] A. van der Neut, The interaction of Local Buckling and Column Failure of Thin-
+walled Compression Members, Proc. 12 th Int. Congr. Appl. Mech. (1969) 389 –399.
+[37] A. van der Neut, The Sensitivity of Thin-walled Compression Members to Column
+Axis Imperfection, Int. J. Solids Struct. 9 (1973) 999 –1011.
+[38] C.A. Wang, Z.N. Zhang, D.Q. Zhao, Q.Q. Liu, Compression tests and numerical
+analysis of web-stiﬀened channels with complex edge sti ﬀeners, J. Constr. Steel Res.
+116 (2016) 29 –39.
+[39] J. Ye, More E ﬃcient Cold-formed Steel Elements and Bolted Connections, Ph.D.
+Thesis The university of She ﬃeld, She ﬃeld, UK, 2016 .
+[40] J. Ye, I. Hajirasouliha, J. Becque, A. Eslami, Optimum design of cold-formed steel
+beams using particle swarm optimization method, J. Constr. Steel Res. 122 (2016)
+80–93.
+[41] J. Ye, I. Hajirasouliha, J. Becque, K. Pilakoutas, Development of more e ﬃcient cold-
+formed steel channel sections in bending, Thin-walled Struct. 101 (2016) 1 –13.
+[42] B. Young, Design of channel columns with inclined edge stiﬀ eners, J. Constr. Steel
+Res. 60 (2004) 183 –197.
+[43] B. Young, G.J. Hancock, Compression tests of channels with inclined simple edge
+stiﬀeners, J. Struct. Eng., ASCE 129 (2003) 1403 –1411.
+[44] B. Young, K.J.R. Rasmussen, Tests of ﬁxed-ended plain channel columns, J. Struct.
+Eng., ASCE 124 (2) (1998) 131 –139.
+[45] B. Young, K.J.R. Rasmussen, Behaviour of cold-formed singly symmetric columns,
+Thin-Walled Struct. 33 (1999) 83 –102.
+[46] B. Young, K.J.R. Rasmussen, Shift of e ﬀective centroid of channel columns, J.
+Struct. Eng., ASCE 125 (2) (1999) 524 –531.
+[47] Y. Zhang, C. Wang, Z. Zhang, Tests and ﬁnite element analysis of pin-ended channel
+columns with inclined simple edge sti ﬀeners, J. Constr. Steel Res. 63 (2007)
+383–395.
+J. Ye et al. Thin-Walled Structures 125 (2018) 245–258
+258
+

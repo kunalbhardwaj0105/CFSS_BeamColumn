@@ -1,0 +1,114 @@
+
+=== ITERATION 1 (cols 1 to 9) ===
+B1: Local Buckling
+B3: ITERATION 1
+B5: b̄_flange | C5: =Sheet1!B2-Sheet1!B5 | F5: Igross | G5: =SUM(G16:G20)+SUM(G22*G28^2,G23*G29^2,G24*G30^2,G25*G31^2,G26*G32^2)
+B6: b̄_web | C6: =Sheet1!B3-Sheet1!B5
+B7: b̄_lip | C7: =Sheet1!B4-(Sheet1!B5/2) | F7: Ieff
+B9:     flange | C9: =(C5/Sheet1!B5)/(28.4*Sheet1!B11*2) | F9: for Flange | G9: be1 | H9: =C17/2
+B10:     web | C10: =(C6/Sheet1!B5)/(28.4*Sheet1!B11*2) | G10: be2 | H10: =C17/2
+B11:     lip | C11: =(C7/Sheet1!B5)/(28.4*Sheet1!B11*(0.43^0.5))
+F12: For Web | G12: be1 | H12: =C18/2
+B13:    flange | C13: =(C9-0.055*(3+1))/C9^2 | G13: be2 | H13: =C18/2
+B14:    web | C14: =(C10-0.055*(3+1))/C10^2
+B15:    lip | C15: =(C11-0.188)/C11^2
+F16: I1 | G16: =(Sheet1!B5^3*C6)/12
+B17: beff_flange | C17: =C5*C13 | F17: I2 | G17: =(C5^3*Sheet1!B5)/12
+B18: beff_web | C18: =C6*C14 | F18: I3 | G18: =(C7*Sheet1!B5^3)/12
+B19: beff_lip | C19: =C7*C15 | F19: I4 | G19: =G18
+F20: I5 | G20: =G17
+B21: Aeff | C21: =Sheet1!B5*(H10*2+H9*2+H13*2+C19*2)
+F22: A1 | G22: =C6*Sheet1!B5
+F23: A2 | G23: =C5*Sheet1!B5
+B24: bpc/bp | C24: =C7/C6 | F24: A3 | G24: =C7*Sheet1!B5
+F25: A4 | G25: =G24
+F26: A5 | G26: =G23
+F28: X1 | G28: =Sheet1!B10-(Sheet1!B5/2)
+F29: X2 | G29: =C5/2-Sheet1!B10
+F30: X3 | G30: =(C5-(Sheet1!B5/2))
+F31: X4 | G31: =G30
+F32: X5 | G32: =G29
+
+=== ITERATION 2 (cols 10 to 23) ===
+J3: ITERATION 2
+J5: sigma1 | K5: =(Sheet1!B7/O5)+((O6*O7)/R5) | N5: Agross | O5: =Sheet1!B12 | Q5: Igross | R5: =SUM(G16:G20)+SUM(G22*G28^2,G23*G29^2,G24*G30^2,G25*G31^2,G26*G32^2) | T5: I1 | U5: =((H12^3)*Sheet1!B5)/12
+J6: sigma2 | K6: =(Sheet1!B7/O5)-((O6*(Sheet1!B2-O7)/R5)) | N6: M | O6: =Sheet1!B7*Sheet1!B19 | T6: I2 | U6: =(H9*(Sheet1!B5^3))/12
+N7: y | O7: =Sheet1!B17 | Q7: Ieff | R7: =SUM(U5:U12)+SUM(U14*U23^2,U15*U24^2,U16*U25^2,U17*U26^2,U18*U27^2,U19*U28^2,U20*U29^2,U21*U30^2) | T7: I3 | U7: =((H10*(Sheet1!B5^3))/12)
+T8: I4 | U8: =(C19^3*(Sheet1!B5))/12
+T9: I5 | U9: =U8
+J10: psi | K10: =K6/K5 | T10: I6 | U10: =U7
+T11: I7 | U11: =U6
+J12: K_sigma | K12: =IF(K10>=1,4,IF(K10>0,8.2/(1.05+K10),IF(K10=0,7.81,IF(K10>-1,7.81-6.29*K10+9.78*K10^2,IF(K10=-1,23.9,5.98*(1-K10)^2))))) | T12: I8 | U12: =((H13^3)*Sheet1!B5)/12
+J14: K_sigma for lip | K14: 0.43 | N14: backup lip | O14: =IF(K10>=1,0.43,IF(K10>0,0.578/(K10+0.34),IF(K10=0,1.7,IF(K10>-1,1.7-5*K10+17.1*K10^2,23.8)))) | T14: A1 | U14: =H12*Sheet1!B5
+T15: A2 | U15: =H9*Sheet1!B5
+J16:     flange | K16: =(C17/Sheet1!B5)/(28.4*Sheet1!B21*(Sheet2!K12)^0.5) | T16: A3 | U16: =H10*Sheet1!B5
+J17:     web | K17: =(C18/Sheet1!B5)/(28.4*Sheet1!B21*4^0.5) | T17: A4 | U17: =C19*Sheet1!B5
+J18:     lip | K18: =(C19/Sheet1!B5)/(28.4*Sheet1!B21*(Sheet2!K14)^0.5) | T18: A5 | U18: =U17
+T19: A6 | U19: =U16
+J20:    flange | K20: =IF(K16<=0.5+SQRT(0.085-0.055*K10),1,MIN(1,(K16-0.055*(3+K10))/K16^2)) | T20: A7 | U20: =U15
+J21:    web | K21: =IF(K17<=0.5+SQRT(0.085-0.055*K10),1,MIN(1,(K17-0.055*(3+K10))/K17^2)) | T21: A8 | U21: =H13*Sheet1!B5
+J22:    lip | K22: =IF(K18<=0.748,1,MIN(1,(K18-0.188)/K18^2))
+T23: X1 | U23: =Sheet1!B17-Sheet1!B5/2
+J24: beff1_flange | K24: =IF(K10>=0,K20*C17,(K20*C17)/(1-K10)) | M24: be1 | N24: =IF(K10=1,0.5*K24,IF(K10>=0,(2/(5-K10))*K24,0.4*K24)) | P24: be2 | Q24: =IF(K10=1,0.5*K24,IF(K10>=0,K24-N24,0.6*K24)) | T24: X2 | U24: =Sheet1!B17-H9/2
+J25: beff1_web | K25: =IF(K10>=0,K21*C18,(K21*C18)/(1-K10)) | M25: be1 | N25: =K25/2 | P25: be2 | Q25: =K25/2 | T25: X3 | U25: =C5-H10+H10/2-Sheet1!B17
+J26: beff1_lip | K26: =IF(K10>=0,K22*C19,K22*C19/(1-K10)) | T26: X4 | U26: =C5-Sheet1!B5/2-Sheet1!B17
+T27: X5 | U27: =U26
+J28: Aeff | K28: =Sheet1!B5*(N24*2+Q24*2+N25+Q25+K26+K26) | T28: X6 | U28: =U25
+T29: X7 | U29: =U24
+T30: X8 | U30: =U23
+
+=== ITERATION 3 (cols 24 to 38) ===
+X3: ITERATION 3
+X5: sigma1 | Y5: =(Sheet1!B7/AD5)+((AD6*AD7)/AG5) | AC5: Aeff | AD5: =O5 | AF5: Igross | AG5: =R5 | AI5: I1 | AJ5: =((N25^3)*Sheet1!B5)/12
+X6: sigma2 | Y6: =(Sheet1!B7/AD5)-((AD6*(Sheet1!B2-AD7)/AG5)) | AC6: M | AD6: =Sheet1!B7*Sheet1!B28 | AI6: I2 | AJ6: =(N24*(Sheet1!B5^3))/12
+AC7: y | AD7: =Sheet1!B26 | AF7: Ieff | AG7: =SUM(AJ5:AJ12)+SUM(AJ14*AJ23^2,AJ15*AJ24^2,AJ16*AJ25^2,AJ17*AJ26^2,AJ18*AJ27^2,AJ19*AJ28^2,AJ20*AJ29^2,AJ21*AJ30^2) | AI7: I3 | AJ7: =((Q24*(Sheet1!B5^3))/12)
+AI8: I4 | AJ8: =(K26^3*(Sheet1!B5))/12
+AI9: I5 | AJ9: =AJ8
+X10: psi | Y10: =Y6/Y5 | AI10: I6 | AJ10: =AJ7
+AI11: I7 | AJ11: =AJ6
+X12: K_sigma | Y12: =IF(Y10>=1,4,IF(Y10>0,8.2/(1.05+Y10),IF(Y10=0,7.81,IF(Y10>-1,7.81-6.29*Y10+9.78*Y10^2,IF(Y10=-1,23.9,5.98*(1-Y10)^2))))) | AI12: I8 | AJ12: =((Q25^3)*Sheet1!B5)/12
+X14: K_sigma for lip | Y14: 0.43 | AC14: backup lip | AD14: =IF(Y10>=1,0.43,IF(Y10>0,0.578/(Y10+0.34),IF(Y10=0,1.7,IF(Y10>-1,1.7-5*Y10+17.1*Y10^2,23.8)))) | AI14: A1 | AJ14: =N25*Sheet1!B5
+AI15: A2 | AJ15: =N24*Sheet1!B5
+X16:     flange | Y16: =(K24/Sheet1!B5)/(28.4*Sheet1!B30*(Y12)^0.5) | AI16: A3 | AJ16: =Q24*Sheet1!B5
+X17:     web | Y17: =(K25/Sheet1!B5)/(28.4*Sheet1!B30*4^0.5) | AI17: A4 | AJ17: =K26*Sheet1!B5
+X18:     lip | Y18: =(K26/Sheet1!B5)/(28.4*Sheet1!B30*(Y14)^0.5) | AI18: A5 | AJ18: =AJ17
+AI19: A6 | AJ19: =AJ16
+X20:    flange | Y20: =IF(Y16<=0.5+SQRT(0.085-0.055*Y10),1,MIN(1,(Y16-0.055*(3+Y10))/Y16^2)) | AI20: A7 | AJ20: =AJ15
+X21:    web | Y21: =IF(Y17<=0.5+SQRT(0.085-0.055*Y10),1,MIN(1,(Y17-0.055*(3+Y10))/Y17^2)) | AI21: A8 | AJ21: =Q25*Sheet1!B5
+X22:    lip | Y22: =IF(Y18<=0.748,1,MIN(1,(Y18-0.188)/Y18^2))
+AI23: X1 | AJ23: =Sheet1!B17-Sheet1!B5/2
+X24: beff1_flange | Y24: =IF(Y10>=0,Y20*K24,(Y20*K24)/(1-Y10)) | AA24: be1 | AB24: =IF(Y10=1,0.5*Y24,IF(Y10>=0,(2/(5-Y10))*Y24,0.4*Y24)) | AD24: be2 | AE24: =IF(Y10=1,0.5*Y24,IF(Y10>=0,Y24-AB24,0.6*Y24)) | AI24: X2 | AJ24: =Sheet1!B17-N24/2
+X25: beff1_web | Y25: =IF(Y10>=0,Y21*K25,(Y21*K25)/(1-Y10)) | AA25: be1 | AB25: =Y25/2 | AD25: be2 | AE25: =Y25/2 | AI25: X3 | AJ25: =C5-Q24+Q24/2-Sheet1!B17
+X26: beff1_lip | Y26: =IF(Y10>=0,Y22*K26,Y22*K26/(1-Y10)) | AI26: X4 | AJ26: =C5-Sheet1!B5/2-Sheet1!B26
+AI27: X5 | AJ27: =AJ26
+X28: Aeff | Y28: =Sheet1!B5*(2*AB24+2*AE24+AB25+AE25+2*Y26) | AI28: X6 | AJ28: =AJ25
+AI29: X7 | AJ29: =AJ24
+AI30: X8 | AJ30: =AJ23
+
+=== ITERATION 4 (cols 39 to 55) ===
+AM3: ITERATION 4
+AM5: sigma1 | AN5: =(Sheet1!B7/AS5)+((AS6*AS7)/AV5) | AR5: Aeff | AS5: =O5 | AU5: Igross | AV5: =R5 | AX5: I1 | AY5: =((AB25^3)*Sheet1!B5)/12
+AM6: sigma2 | AN6: =(Sheet1!B7/AS5)-((AS6*(Sheet1!Q2-AS7)/AV5)) | AR6: M | AS6: =Sheet1!B7*Sheet1!B37 | AX6: I2 | AY6: =(AB24*(Sheet1!B5^3))/12
+AR7: y | AS7: =Sheet1!B35 | AU7: Ieff | AV7: =SUM(AY5:AY12)+SUM(AY14*AY23^2,AY15*AY24^2,AY16*AY25^2,AY17*AY26^2,AY18*AY27^2,AY19*AY28^2,AY20*AY29^2,AY21*AY30^2) | AX7: I3 | AY7: =((AE24*(Sheet1!B5^3))/12)
+AX8: I4 | AY8: =(Y26^3*(Sheet1!B5))/12
+AX9: I5 | AY9: =AY8
+AM10: psi | AN10: =AN6/AN5 | AX10: I6 | AY10: =AY7
+AX11: I7 | AY11: =AY6
+AM12: K_sigma | AN12: =IF(AN10>=1,4,IF(AN10>0,8.2/(1.05+AN10),IF(AN10=0,7.81,IF(AN10>-1,7.81-6.29*AN10+9.78*AN10^2,IF(AN10=-1,23.9,5.98*(1-AN10)^2))))) | AX12: I8 | AY12: =((AE25^3)*Sheet1!B5)/12
+AM14: K_sigma for lip | AN14: =IF(AN10>=1,0.43,IF(AN10>0,0.578/(AN10+0.34),IF(AN10=0,1.7,IF(AN10>-1,1.7-5*AN10+17.1*AN10^2,23.8)))) | AX14: A1 | AY14: =AB25*Sheet1!B5
+AX15: A2 | AY15: =AB24*Sheet1!B5
+AM16:     flange | AN16: =(Y24/Sheet1!B5)/(28.4*Sheet1!B39*(AN12)^0.5) | AX16: A3 | AY16: =AE24*Sheet1!B5
+AM17:     web | AN17: =(Y25/Sheet1!B5)/(28.4*Sheet1!B39*4^0.5) | AX17: A4 | AY17: =Y26*Sheet1!B5
+AM18:     lip | AN18: =(Y26/Sheet1!B5)/(28.4*Sheet1!B39*(AN14)^0.5) | AX18: A5 | AY18: =AY17
+AX19: A6 | AY19: =AY16
+AM20:    flange | AN20: =IF(AN16<=0.5+SQRT(0.085-0.055*AN10),1,MIN(1,(AN16-0.055*(3+AN10))/AN16^2)) | AX20: A7 | AY20: =AY15
+AM21:    web | AN21: =IF(AN17<=0.5+SQRT(0.085-0.055*AN10),1,MIN(1,(AN17-0.055*(3+AN10))/AN17^2)) | AX21: A8 | AY21: =AE25*Sheet1!B5
+AM22:    lip | AN22: =IF(AN18<=0.748,1,MIN(1,(AN18-0.188)/AN18^2))
+AX23: X1 | AY23: =Sheet1!B35-Sheet1!B5/2
+AM24: beff1_flange | AN24: =IF(AN10>=0,AN20*Y24,(AN20*Y24)/(1-AN10)) | AP24: be1 | AQ24: =IF(AN10=1,0.5*AN24,IF(AN10>=0,(2/(5-AN10))*AN24,0.4*AN24)) | AS24: be2 | AT24: =IF(AN10=1,0.5*AN24,IF(AN10>=0,AN24-AQ24,0.6*AN24)) | AX24: X2 | AY24: =Sheet1!B35-AB24/2
+AM25: beff1_web | AN25: =IF(AN10>=0,AN21*Y25,(AN21*Y25)/(1-AN10)) | AP25: be1 | AQ25: =AN25/2 | AS25: be2 | AT25: =AN25/2 | AX25: X3 | AY25: =C5-AE24+AE24/2-Sheet1!B35
+AM26: beff1_lip | AN26: =IF(AN10>=0,AN22*Y26,AN22*Y26/(1-AN10)) | AX26: X4 | AY26: =C5-Sheet1!B5/2-Sheet1!B35
+AX27: X5 | AY27: =AY26
+AM28: Aeff | AN28: =Sheet1!B5*(2*AQ24+2*AT24+AQ25+AT25+2*AN26) | AX28: X6 | AY28: =AY25
+AX29: X7 | AY29: =AY24
+AX30: X8 | AY30: =AY23
