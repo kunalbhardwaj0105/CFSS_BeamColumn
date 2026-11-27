@@ -3,11 +3,11 @@
 > **Last Updated**: 2026-11-27
 
 ## Current Status
-- **Phase**: Codebase Mapped (Ready for `/new-project` or `/plan`)
-- **Milestone**: Initial Brownfield Mapping
+- **Phase**: Project Initialized (Ready for `/discuss-phase 1` or `/plan 1`)
+- **Milestone**: v1.0 — CFSS Beam-Column Web Application
 
 ## Last Session Summary
-Codebase mapping complete.
-- Architecture and component layers documented in `.gsd/ARCHITECTURE.md`
-- Python technology stack and external dependencies (`pandas`, `openpyxl`, `matplotlib`, `numpy`, `pypdf`) documented in `.gsd/STACK.md`
-- Technical debt items identified (broken imports in `core/Stress/stress_solver.py`, missing automated test suite, unintegrated legacy modules in `core/`, missing `requirements.txt`)
+Initialized GSD project (`SPEC.md`, `REQUIREMENTS.md`, `ROADMAP.md`) following codebase mapping (`.gsd/ARCHITECTURE.md`, `.gsd/STACK.md`).
+- Stack decided: FastAPI Python backend + HTML/CSS/JS frontend.
+- Inputs: Single-section interactive form (`h, b, c, t, r1, L, P, Mx, My, Fy, E, nu, Fu`).
+- Outputs: All calculated properties matching `analysis_results.xlsx`, effective C-section dimensions & CAD diagrams after each buckling mode, and downloadable `.xlsx`/PNG/PDF exports.
