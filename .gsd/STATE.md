@@ -2,12 +2,16 @@
 
 > **Last Updated**: 2026-11-27
 
-## Current Status
-- **Phase**: Project Initialized (Ready for `/discuss-phase 1` or `/plan 1`)
+## Current Position
+- **Phase**: 1 (Pipeline Refinements & Service Layer)
+- **Task**: Planning complete (2 plans across 2 waves)
+- **Status**: Ready for execution
 - **Milestone**: v1.0 — CFSS Beam-Column Web Application
 
+## Next Steps
+1. `/execute 1`
+
 ## Last Session Summary
-Initialized GSD project (`SPEC.md`, `REQUIREMENTS.md`, `ROADMAP.md`) following codebase mapping (`.gsd/ARCHITECTURE.md`, `.gsd/STACK.md`).
-- Stack decided: FastAPI Python backend + HTML/CSS/JS frontend.
-- Inputs: Single-section interactive form (`h, b, c, t, r1, L, P, Mx, My, Fy, E, nu, Fu`).
-- Outputs: All calculated properties matching `analysis_results.xlsx`, effective C-section dimensions & CAD diagrams after each buckling mode, and downloadable `.xlsx`/PNG/PDF exports.
+Phase 1 planned into 2 atomic plans:
+- `1.1-PLAN.md` (Wave 1): `requirements.txt`, `AnalysisPipeline.run(quiet=True)`, headless `Agg` backend in `core/section_plotter.py`.
+- `1.2-PLAN.md` (Wave 2): `core/service.py` API-ready service layer + `tests/test_service.py` benchmark parity & export tests.
