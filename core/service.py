@@ -7,10 +7,16 @@ section_plotter, and ExcelReportGenerator for single C-section analysis.
 
 from __future__ import annotations
 
+import io
 import math
 import os
 import tempfile
 from typing import Any
+
+import pandas as pd
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.figure import Figure
+import matplotlib.image as mpimg
 
 from core.analysis_pipeline import AnalysisPipeline
 from core.excel_report import ExcelReportGenerator
@@ -356,3 +362,236 @@ def export_section_excel_bytes(section: CSection) -> bytes:
         generator.save()
         with open(tmp_path, "rb") as fh:
             return fh.read()
+
+
+def load_preset_sections(input_excel_path: str = "data/input.xlsx") -> list[dict[str, Any]]:
+    """
+    Load C-section presets from data/input.xlsx using the same column/default
+    conventions as main.py, prepending Program_Benchmark if not present.
+    """
+    presets: list[dict[str, Any]] = [
+        {
+            "name": "Program_Benchmark (C175x65x18)",
+            "h": 174.94,
+            "b": 64.79,
+            "lip": 17.965,
+            "t": 1.52,
+            "r_i": 4.2,
+            "L": 1000.2,
+            "P": 1.0,
+            "Mx": 0.0,
+            "My": 0.0,
+            "Fy": 447.8,
+            "E": 195706.0,
+            "nu": 0.3,
+            "Fu": 525.4,
+        }
+    ]
+
+    if not os.path.isfile(input_excel_path):
+        return presets
+
+    df = pd.read_excel(input_excel_path)
+    if df.empty or "Section" not in df.columns:
+        return presets
+
+    df = df.dropna(subset=["Section"])
+
+    def _safe_float(val: Any, default: float = 0.0) -> float:
+        if val is None or pd.isna(val):
+            return default
+        try:
+            num = float(val)
+            return num if math.isfinite(num) else default
+        except (TypeError, ValueError):
+            return default
+
+    for _, row in df.iterrows():
+        sec_name = str(row["Section"]).strip()
+        if not sec_name or sec_name == "Program_Benchmark":
+            continue
+
+        fy_val = _safe_float(row.get("Fy", row.get("fy", row.get("Yield", 0.0))), 0.0)
+        e_val = _safe_float(row.get("E", row.get("e", row.get("Modulus", 0.0))), 0.0)
+        fu_val = _safe_float(row.get("Fu", row.get("fu", 0.0)), 0.0)
+        nu_val = _safe_float(row.get("nu", row.get("Nu", row.get("v", 0.30))), 0.30)
+
+        if fy_val <= 0.0:
+            fy_val = 447.8
+            e_val = 195706.0
+            fu_val = 525.4
+        else:
+            e_val = 195706.0 if e_val <= 0.0 else e_val
+            fu_val = fy_val * 1.2 if fu_val <= 0.0 else fu_val
+
+        r_val = _safe_float(
+            row.get("Radius", row.get("r_i", row.get("Corner_Radius", row.get("R", 0.0)))),
+            0.0,
+        )
+        if r_val <= 0.1:
+            r_val = 0.0
+
+        presets.append(
+            {
+                "name": sec_name,
+                "h": _safe_float(row.get("Height"), 150.0),
+                "b": _safe_float(row.get("Width"), 60.0),
+                "lip": _safe_float(row.get("Lip"), 0.0),
+                "t": _safe_float(row.get("Thickness"), 1.5),
+                "r_i": r_val,
+                "L": _safe_float(row.get("Length"), 1000.0),
+                "P": _safe_float(row.get("P"), 1.0),
+                "Mx": _safe_float(row.get("Mx"), 0.0),
+                "My": _safe_float(row.get("My"), 0.0),
+                "Fy": fy_val,
+                "E": e_val,
+                "nu": nu_val,
+                "Fu": fu_val,
+            }
+        )
+
+    return presets
+
+
+def _fmt_pdf_val(val: Any) -> str:
+    """Format a scalar value cleanly for PDF tables."""
+    if isinstance(val, (int, float)):
+        return f"{val:.4f}"
+    return str(val)
+
+
+def export_section_pdf_bytes(section: CSection) -> bytes:
+    """
+    Generate a multi-page in-memory PDF engineering report for an analyzed
+    CSection, including summary metrics, buckling-mode effective dimensions,
+    all 5 property groups, and embedded CAD diagrams.
+    """
+    if section is None:
+        raise ValueError("Section cannot be None.")
+
+    eff = section.effective
+    bk = section.buckling
+    gr = section.gross
+    groups = _extract_groups(section)
+    modes = _extract_buckling_modes(section)
+    diagrams = render_section_diagrams_bytes(section)
+
+    pdf_buf = io.BytesIO()
+    with PdfPages(pdf_buf) as pdf:
+        # ------------------------------------------------------------------
+        # Page 1: Title, Inputs, Summary & Buckling-Mode Effective Dimensions
+        # ------------------------------------------------------------------
+        fig1 = Figure(figsize=(8.27, 11.69), dpi=150)
+        ax1 = fig1.add_axes([0.06, 0.05, 0.88, 0.90])
+        ax1.axis("off")
+
+        y = 0.98
+        ax1.text(0.0, y, "CFSS Beam-Column Analysis Report", fontsize=16, fontweight="bold", color="#1e3a5f", va="top")
+        y -= 0.032
+        ax1.text(
+            0.0,
+            y,
+            f"Section: {section.name}   |   Standard: EN 1993-1-1 / 1-3 / 1-5",
+            fontsize=10,
+            color="#475569",
+            va="top",
+        )
+        y -= 0.025
+        ax1.plot([0, 1], [y, y], color="#2563eb", lw=1.5, transform=ax1.transAxes)
+        y -= 0.03
+
+        # Inputs & Key Results
+        summary_lines = [
+            f"Geometry (mm): h = {section.h:.2f}, b = {section.b:.2f}, c = {section.lip:.3f}, t = {section.t:.2f}, r_i = {getattr(section, 'r_i', 0.0):.2f}, L = {section.length:.2f}",
+            f"Material: Fy = {section.material.Fy:.2f} MPa, E = {section.material.E:.1f} MPa, nu = {section.material.nu:.2f}, Fu = {section.material.Fu:.2f} MPa",
+            f"Loads: P = {section.load.P:.2f} N, Mx = {section.load.Mx:.2f} N·mm, My = {section.load.My:.2f} N·mm",
+            "",
+            f"Gross Area (Ag): {_fmt_pdf_val(getattr(eff, '_Ag_sheet1', gr.area))} mm²    |    Final Effective Area (Aeff): {_fmt_pdf_val(getattr(bk, 'Aeff_distortional', eff.area))} mm²",
+            f"Compression Resistance (Nb,Rd): {_fmt_pdf_val(float(bk.NbRd) / 1000.0)} kN    |    Design Load (Ned): {_fmt_pdf_val(float(bk.Ned_global) / 1000.0)} kN",
+            f"Bending Resistance (Mb,Rd): {_fmt_pdf_val(float(bk.MbRd) / 1e6)} kN·m    |    Distortional Status: {getattr(bk, 'distortional_status', '')}",
+        ]
+        for line in summary_lines:
+            ax1.text(0.0, y, line, fontsize=8.5, color="#1e293b", va="top", family="monospace" if ":" in line and "|" in line else "sans-serif")
+            y -= 0.023 if line else 0.012
+
+        y -= 0.015
+        ax1.text(0.0, y, "Effective Dimensions After Each Buckling Mode", fontsize=11, fontweight="bold", color="#1e3a5f", va="top")
+        y -= 0.025
+
+        mode_titles = {
+            "gross": "1. Gross Section",
+            "local_iter1": "2. Local Buckling — Iteration 1",
+            "local_iter2": "3. Local Buckling — Iteration 2",
+            "local_iter3": "4. Local Buckling — Iteration 3",
+            "distortional": "5. Distortional Buckling",
+        }
+        for key, title in mode_titles.items():
+            m = modes[key]
+            ax1.text(0.0, y, title, fontsize=9, fontweight="bold", color="#2563eb", va="top")
+            y -= 0.020
+            pairs = [f"{k}: {_fmt_pdf_val(v)}" for k, v in m.items()]
+            chunk = []
+            for p in pairs:
+                chunk.append(p)
+                if len(chunk) == 4:
+                    ax1.text(0.02, y, "   |   ".join(chunk), fontsize=7.8, family="monospace", color="#334155", va="top")
+                    y -= 0.018
+                    chunk = []
+            if chunk:
+                ax1.text(0.02, y, "   |   ".join(chunk), fontsize=7.8, family="monospace", color="#334155", va="top")
+                y -= 0.018
+            y -= 0.008
+
+        pdf.savefig(fig1)
+
+        # ------------------------------------------------------------------
+        # Pages 2+: All 5 Property Groups
+        # ------------------------------------------------------------------
+        fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
+        ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
+        ax_p.axis("off")
+        yp = 0.98
+        ax_p.text(0.0, yp, f"Calculated Section Properties — {section.name}", fontsize=13, fontweight="bold", color="#1e3a5f", va="top")
+        yp -= 0.032
+
+        for g in groups:
+            if yp < 0.14:
+                pdf.savefig(fig_p)
+                fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
+                ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
+                ax_p.axis("off")
+                yp = 0.97
+
+            ax_p.text(0.0, yp, g["title"], fontsize=9.5, fontweight="bold", color="#2563eb", va="top")
+            yp -= 0.022
+            for item in g["items"]:
+                if yp < 0.06:
+                    pdf.savefig(fig_p)
+                    fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
+                    ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
+                    ax_p.axis("off")
+                    yp = 0.97
+                color = "#059669" if item["starred"] else "#1e293b"
+                ax_p.text(0.02, yp, item["label"], fontsize=7.8, color=color, va="top")
+                ax_p.text(0.98, yp, _fmt_pdf_val(item["value"]), fontsize=7.8, family="monospace", fontweight="bold", color=color, ha="right", va="top")
+                yp -= 0.0175
+            yp -= 0.012
+
+        pdf.savefig(fig_p)
+
+        # ------------------------------------------------------------------
+        # Final Pages: Embedded Summary & Iteration CAD Diagrams
+        # ------------------------------------------------------------------
+        for title, png_bytes in [
+            ("3-Stage Buckling Summary Diagram (Gross → Local → Distortional)", diagrams["summary_png"]),
+            ("5-Panel Buckling Iteration Progression", diagrams["iterations_png"]),
+        ]:
+            img = mpimg.imread(io.BytesIO(png_bytes), format="png")
+            fig_d = Figure(figsize=(11.69, 8.27), dpi=150)
+            fig_d.suptitle(f"{section.name} — {title}", fontsize=12, fontweight="bold", color="#1e3a5f", y=0.96)
+            ax_d = fig_d.add_axes([0.03, 0.04, 0.94, 0.88])
+            ax_d.imshow(img)
+            ax_d.axis("off")
+            pdf.savefig(fig_d)
+
+    return pdf_buf.getvalue()

@@ -119,3 +119,31 @@ async def test_index_page(client):
     r = await client.get("/")
     assert r.status_code == 200
     assert "CFSS Beam-Column" in r.text
+    assert "preset-select" in r.text
+    assert "downloadPdf()" in r.text
+
+
+@pytest.mark.anyio
+async def test_get_presets(client):
+    """GET /api/presets returns preset sections including Program_Benchmark."""
+    r = await client.get("/api/presets")
+    assert r.status_code == 200
+    data = r.json()
+    presets = data["presets"]
+    assert len(presets) >= 1
+    first = presets[0]
+    for key in ("name", "h", "b", "lip", "t", "r_i", "L", "P", "Mx", "My", "Fy", "E", "nu", "Fu"):
+        assert key in first
+
+
+@pytest.mark.anyio
+async def test_download_pdf(client):
+    """Run analysis then download PDF — verify valid multi-page PDF bytes."""
+    r1 = await client.post("/api/analyze", json=BENCHMARK_INPUT)
+    assert r1.status_code == 200
+
+    r2 = await client.get("/api/download/pdf")
+    assert r2.status_code == 200
+    assert r2.headers.get("content-type", "").startswith("application/pdf")
+    assert r2.content[:5] == b"%PDF-"
+    assert len(r2.content) > 10000

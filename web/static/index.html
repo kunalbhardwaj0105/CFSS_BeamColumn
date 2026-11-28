@@ -52,11 +52,11 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
 .form-group label {
   font-size: .78rem; font-weight: 500; color: var(--muted); margin-bottom: .15rem;
 }
-.form-group input {
+.form-group input, .form-group select {
   border: 1px solid var(--border); border-radius: 5px; padding: .4rem .6rem;
-  font-size: .88rem; color: var(--text); transition: border-color .2s;
+  font-size: .88rem; color: var(--text); background: #fff; transition: border-color .2s;
 }
-.form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
 .form-group input.name-input { grid-column: 1 / -1; }
 
 .btn {
@@ -168,6 +168,16 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
     <div class="card-header">📐 Section Inputs</div>
     <div class="card-body">
       <form id="analysis-form" autocomplete="off">
+        <!-- Preset Loader -->
+        <div class="form-section">
+          <div class="form-group">
+            <label for="preset-select">Load Preset from data/input.xlsx</label>
+            <select id="preset-select">
+              <option value="">— Custom / Current Inputs —</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Section Name -->
         <div class="form-section">
           <div class="form-group">
@@ -278,6 +288,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); line
         <div class="summary-cards" id="summary-cards"></div>
         <div class="download-row">
           <button class="btn btn-download" id="btn-xlsx" onclick="downloadXlsx()">📥 Download .xlsx Report</button>
+          <button class="btn btn-download" id="btn-pdf" onclick="downloadPdf()">📄 Download PDF Report</button>
           <button class="btn btn-download" onclick="downloadImg('summary')">🖼 Summary PNG</button>
           <button class="btn btn-download" onclick="downloadImg('iterations')">🖼 Iterations PNG</button>
         </div>
@@ -327,6 +338,49 @@ const errorBox    = document.getElementById('error-box');
 const resultsArea = document.getElementById('results-area');
 const btnAnalyze  = document.getElementById('btn-analyze');
 const btnText     = document.getElementById('btn-text');
+const presetSel   = document.getElementById('preset-select');
+let   presetsList = [];
+
+// ==================== LOAD PRESETS ====================
+async function loadPresets() {
+  try {
+    const res = await fetch('/api/presets');
+    if (!res.ok) return;
+    const data = await res.json();
+    presetsList = data.presets || [];
+    presetsList.forEach((p, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `${p.name} (${p.h}×${p.b}×${p.lip}×${p.t})`;
+      presetSel.appendChild(opt);
+    });
+  } catch (err) {
+    console.warn('Could not load presets:', err);
+  }
+}
+
+presetSel.addEventListener('change', () => {
+  const idx = presetSel.value;
+  if (idx === '') return;
+  const p = presetsList[Number(idx)];
+  if (!p) return;
+  document.getElementById('inp-name').value = p.name;
+  document.getElementById('inp-h').value    = p.h;
+  document.getElementById('inp-b').value    = p.b;
+  document.getElementById('inp-lip').value  = p.lip;
+  document.getElementById('inp-t').value    = p.t;
+  document.getElementById('inp-ri').value   = p.r_i;
+  document.getElementById('inp-L').value    = p.L;
+  document.getElementById('inp-P').value    = p.P;
+  document.getElementById('inp-Mx').value   = p.Mx;
+  document.getElementById('inp-My').value   = p.My;
+  document.getElementById('inp-Fy').value   = p.Fy;
+  document.getElementById('inp-E').value    = p.E;
+  document.getElementById('inp-nu').value   = p.nu;
+  document.getElementById('inp-Fu').value   = p.Fu;
+});
+
+loadPresets();
 
 // ==================== FORM SUBMISSION ====================
 form.addEventListener('submit', async (e) => {
@@ -455,6 +509,10 @@ function switchTab(btn) {
 
 function downloadXlsx() {
   window.open('/api/download/xlsx', '_blank');
+}
+
+function downloadPdf() {
+  window.open('/api/download/pdf', '_blank');
 }
 
 function downloadImg(kind) {

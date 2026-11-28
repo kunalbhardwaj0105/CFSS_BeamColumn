@@ -32,6 +32,8 @@ from core.service import (
     run_section_analysis,
     render_section_diagrams_bytes,
     export_section_excel_bytes,
+    export_section_pdf_bytes,
+    load_preset_sections,
 )
 
 app = FastAPI(
@@ -79,6 +81,15 @@ _last_result = None
 # ---------------------------------------------------------------------------
 # API endpoints
 # ---------------------------------------------------------------------------
+
+@app.get("/api/presets")
+async def get_presets():
+    """Return C-section presets loaded from data/input.xlsx."""
+    try:
+        return {"presets": load_preset_sections()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load presets: {e}")
+
 
 @app.post("/api/analyze")
 async def analyze(inp: SectionInput):
@@ -152,6 +163,25 @@ async def download_xlsx():
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={
                 "Content-Disposition": f"attachment; filename={_last_section.name}_report.xlsx"
+            },
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/download/pdf")
+async def download_pdf():
+    """Generate and download the multi-page PDF report for the last analysis."""
+    global _last_section
+    if _last_section is None:
+        raise HTTPException(status_code=404, detail="No analysis run yet. Submit inputs first.")
+    try:
+        pdf_bytes = export_section_pdf_bytes(_last_section)
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename={_last_section.name}_report.pdf"
             },
         )
     except Exception as e:
