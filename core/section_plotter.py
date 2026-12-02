@@ -122,12 +122,12 @@ def plot_c_section_summary(section, output_target=None):
     be_l = getattr(bk, "Ceff", getattr(eff, "_beff_l1", c - t))
     t_red = getattr(bk, "t_red", t)
 
-    ag_val = getattr(gr, "area", t * (2*b + h + 2*c - 4*t))
+    ag_val = getattr(eff, "_Ag_sheet1", getattr(gr, "area", t * (2*b + h + 2*c - 4*t)))
     aeff_loc = getattr(eff, "_Aeff_3", getattr(eff, "area", 0.0))
     aeff_dist = getattr(bk, "Aeff_distortional", getattr(eff, "area", 0.0))
 
-    cx_gross = getattr(gr, "cx", 0.0)
-    cy_gross = getattr(gr, "cy", h / 2.0)
+    cx_gross = getattr(eff, "_cx_gross_sheet1", getattr(gr, "cx", 0.0))
+    cy_gross = getattr(eff, "_cy_gross_sheet1", h / 2.0)
     cx_loc = getattr(eff, "_cx_2", getattr(eff, "cx", cx_gross))
     cy_loc = cy_gross
 
@@ -335,10 +335,12 @@ def plot_c_section_iterations(section, output_target=None):
     total_A_d = A_web_d + A_f1_d + A_f2_d + A_lip_d
     cx_d = (A_web_d * (t/2.0) + A_f1_d * (t + be1_f3/2.0) + A_f2_d * (b - be2_f3/2.0) + A_lip_d * (b - t_red/2.0)) / total_A_d if total_A_d > 0 else cx_3
 
-    cy = h / 2.0
+    ag_val = getattr(eff, "_Ag_sheet1", gr.area)
+    cx_gross = getattr(eff, "_cx_gross_sheet1", gr.cx)
+    cy = getattr(eff, "_cy_gross_sheet1", h / 2.0)
 
     stages = [
-        ("GROSS", gr.area, gr.cx, None, None, None, None, t, False),
+        ("GROSS", ag_val, cx_gross, None, None, None, None, t, False),
         ("LOCAL ITERATION 1", aeff_1, cx_1, be1_w1, be1_f1, be2_f1, be_l1, t, False),
         ("LOCAL ITERATION 2", aeff_2, cx_2, be1_w1, be1_f2, be2_f2, be_l1, t, False),
         ("LOCAL ITERATION 3 (FINAL)", aeff_3, cx_3, be1_w1, be1_f3, be2_f3, be_l1, t, False),
