@@ -147,3 +147,29 @@ async def test_download_pdf(client):
     assert r2.headers.get("content-type", "").startswith("application/pdf")
     assert r2.content[:5] == b"%PDF-"
     assert len(r2.content) > 10000
+
+
+@pytest.mark.anyio
+async def test_batch_excel_pipeline(client):
+    """Download input template, upload it to /api/analyze-batch, and download output .xlsx."""
+    r_tpl = await client.get("/api/template/xlsx")
+    assert r_tpl.status_code == 200
+    assert r_tpl.content[:2] == b"PK"
+
+    r_batch = await client.post(
+        "/api/analyze-batch",
+        content=r_tpl.content,
+        headers={"Content-Type": "application/octet-stream"},
+    )
+    assert r_batch.status_code == 200
+    bdata = r_batch.json()
+    assert bdata["total"] == 2
+    assert bdata["succeeded"] == 2
+    assert bdata["failed"] == 0
+    assert bdata["rows"][0]["summary"]["Ag"] == pytest.approx(487.4001, abs=1e-3)
+
+    r_dl = await client.get("/api/download/batch-xlsx")
+    assert r_dl.status_code == 200
+    wb = openpyxl.load_workbook(io.BytesIO(r_dl.content), data_only=True)
+    assert "Section Results" in wb.sheetnames
+    assert "Section Diagrams" in wb.sheetnames

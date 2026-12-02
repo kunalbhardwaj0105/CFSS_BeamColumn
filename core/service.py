@@ -14,6 +14,8 @@ import tempfile
 from typing import Any
 
 import pandas as pd
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 import matplotlib.image as mpimg
@@ -595,3 +597,204 @@ def export_section_pdf_bytes(section: CSection) -> bytes:
             pdf.savefig(fig_d)
 
     return pdf_buf.getvalue()
+
+
+BATCH_INPUT_COLUMNS = [
+    "Section",
+    "Height",
+    "Width",
+    "Thickness",
+    "Lip",
+    "Radius",
+    "Length",
+    "P",
+    "Mx",
+    "My",
+    "Fy",
+    "E",
+    "nu",
+    "Fu",
+]
+
+BATCH_REQUIRED_COLUMNS = [
+    "Section",
+    "Height",
+    "Width",
+    "Thickness",
+    "Lip",
+    "Length",
+    "P",
+    "Mx",
+    "My",
+]
+
+
+def build_input_template_excel_bytes() -> bytes:
+    """
+    Generate a clean .xlsx input template with columns in the exact order
+    expected by main.py and the batch analyzer, including two sample rows.
+    """
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Input_Sections"
+
+    header_fill = PatternFill(start_color="1F2937", end_color="1F2937", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True, size=11)
+
+    for col_idx, col_name in enumerate(BATCH_INPUT_COLUMNS, start=1):
+        cell = ws.cell(row=1, column=col_idx, value=col_name)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        ws.column_dimensions[openpyxl.utils.get_column_letter(col_idx)].width = 14
+
+    ws.column_dimensions["A"].width = 22
+
+    sample_rows = [
+        ["Benchmark_C175", 174.94, 64.79, 1.52, 17.965, 4.2, 1000.2, 1.0, 0.0, 0.0, 447.8, 195706.0, 0.3, 525.4],
+        ["Sample_C150x60x15", 150.0, 60.0, 1.5, 15.0, 2.0, 1000.0, 1.0, 0.0, 0.0, 350.0, 200000.0, 0.3, 450.0],
+    ]
+    for r_idx, row_vals in enumerate(sample_rows, start=2):
+        for c_idx, val in enumerate(row_vals, start=1):
+            ws.cell(row=r_idx, column=c_idx, value=val)
+
+    ws.freeze_panes = "B2"
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def run_batch_excel_analysis(xlsx_bytes: bytes) -> tuple[dict[str, Any], bytes]:
+    """
+    Parse an uploaded .xlsx input workbook, run AnalysisPipeline on each row,
+    build a multi-section ExcelReportGenerator workbook in memory, and return
+    (batch_summary_dict, output_xlsx_bytes).
+    """
+    if not xlsx_bytes:
+        raise ValueError("Uploaded Excel file is empty.")
+
+    try:
+        df = pd.read_excel(io.BytesIO(xlsx_bytes))
+    except Exception as exc:
+        raise ValueError(f"Unable to read Excel file: {exc}") from exc
+
+    missing = [col for col in BATCH_REQUIRED_COLUMNS if col not in df.columns]
+    if missing:
+        raise ValueError(f"Input Excel is missing required columns: {missing}")
+
+    df = df.dropna(subset=["Section"])
+    if df.empty:
+        raise ValueError("Input Excel contains no section rows.")
+
+    def _safe_num(val: Any, default: float = 0.0) -> float:
+        if val is None or pd.isna(val):
+            return default
+        try:
+            num = float(val)
+            return num if math.isfinite(num) else default
+        except (TypeError, ValueError):
+            return default
+
+    rows_report: list[dict[str, Any]] = []
+    succeeded = 0
+    failed = 0
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = os.path.join(tmpdir, "batch_analysis_results.xlsx")
+        generator = ExcelReportGenerator(output_file=tmp_path)
+
+        for idx, (_, row) in enumerate(df.iterrows(), start=1):
+            sec_name = str(row["Section"]).strip()
+            fy_val = _safe_num(row.get("Fy", row.get("fy", row.get("Yield", 0.0))), 0.0)
+            e_val = _safe_num(row.get("E", row.get("e", row.get("Modulus", 0.0))), 0.0)
+            fu_val = _safe_num(row.get("Fu", row.get("fu", 0.0)), 0.0)
+            nu_val = _safe_num(row.get("nu", row.get("Nu", row.get("v", 0.30))), 0.30)
+
+            if fy_val <= 0.0:
+                fy_val = 447.8
+                e_val = 195706.0 if e_val <= 0.0 else e_val
+                fu_val = 410.0 if fu_val <= 0.0 else fu_val
+            else:
+                e_val = 195706.0 if e_val <= 0.0 else e_val
+                fu_val = fy_val * 1.2 if fu_val <= 0.0 else fu_val
+
+            r_val = _safe_num(
+                row.get("Radius", row.get("r_i", row.get("Corner_Radius", row.get("R", 0.0)))),
+                0.0,
+            )
+            if r_val <= 0.1:
+                r_val = 0.0
+
+            inputs_dict = {
+                "name": sec_name,
+                "h": _safe_num(row.get("Height"), 0.0),
+                "b": _safe_num(row.get("Width"), 0.0),
+                "lip": _safe_num(row.get("Lip"), 0.0),
+                "t": _safe_num(row.get("Thickness"), 0.0),
+                "r_i": r_val,
+                "L": _safe_num(row.get("Length"), 0.0),
+                "P": _safe_num(row.get("P"), 0.0),
+                "Mx": _safe_num(row.get("Mx"), 0.0),
+                "My": _safe_num(row.get("My"), 0.0),
+                "Fy": fy_val,
+                "E": e_val,
+                "nu": nu_val,
+                "Fu": fu_val,
+            }
+
+            try:
+                section, result = run_section_analysis(
+                    h=inputs_dict["h"],
+                    b=inputs_dict["b"],
+                    lip=inputs_dict["lip"],
+                    t=inputs_dict["t"],
+                    r_i=inputs_dict["r_i"],
+                    length=inputs_dict["L"],
+                    P=inputs_dict["P"],
+                    Mx=inputs_dict["Mx"],
+                    My=inputs_dict["My"],
+                    Fy=inputs_dict["Fy"],
+                    E=inputs_dict["E"],
+                    nu=inputs_dict["nu"],
+                    Fu=inputs_dict["Fu"],
+                    name=inputs_dict["name"],
+                )
+                generator.add_section(section)
+                succeeded += 1
+                rows_report.append(
+                    {
+                        "row": idx,
+                        "section_name": sec_name,
+                        "status": "PASS",
+                        "error": "",
+                        "inputs": inputs_dict,
+                        "summary": result["summary"],
+                    }
+                )
+            except Exception as exc:
+                failed += 1
+                rows_report.append(
+                    {
+                        "row": idx,
+                        "section_name": sec_name,
+                        "status": "FAIL",
+                        "error": str(exc),
+                        "inputs": inputs_dict,
+                        "summary": None,
+                    }
+                )
+
+        if succeeded == 0:
+            raise ValueError("All sections in the uploaded Excel file failed validation/analysis.")
+
+        generator.save()
+        with open(tmp_path, "rb") as fh:
+            out_bytes = fh.read()
+
+    summary_payload = {
+        "total": len(rows_report),
+        "succeeded": succeeded,
+        "failed": failed,
+        "rows": rows_report,
+    }
+    return summary_payload, out_bytes

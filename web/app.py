@@ -22,7 +22,7 @@ _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -34,6 +34,8 @@ from core.service import (
     export_section_excel_bytes,
     export_section_pdf_bytes,
     load_preset_sections,
+    build_input_template_excel_bytes,
+    run_batch_excel_analysis,
 )
 
 app = FastAPI(
@@ -76,6 +78,7 @@ class SectionInput(BaseModel):
 # ---------------------------------------------------------------------------
 _last_section = None
 _last_result = None
+_last_batch_xlsx = None
 
 
 # ---------------------------------------------------------------------------
@@ -186,6 +189,49 @@ async def download_pdf():
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/template/xlsx")
+async def download_input_template():
+    """Download the standardized .xlsx input template with columns in exact order."""
+    try:
+        tpl_bytes = build_input_template_excel_bytes()
+        return StreamingResponse(
+            io.BytesIO(tpl_bytes),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": "attachment; filename=cfss_input_template.xlsx"},
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/analyze-batch")
+async def analyze_batch(request: Request):
+    """Accept raw .xlsx bytes, run batch analysis across all rows, cache output workbook."""
+    global _last_batch_xlsx
+    try:
+        xlsx_bytes = await request.body()
+        summary, out_bytes = run_batch_excel_analysis(xlsx_bytes)
+        _last_batch_xlsx = out_bytes
+        return summary
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Batch analysis failed: {e}")
+
+
+@app.get("/api/download/batch-xlsx")
+async def download_batch_xlsx():
+    """Download the multi-section .xlsx report from the last batch Excel run."""
+    global _last_batch_xlsx
+    if _last_batch_xlsx is None:
+        raise HTTPException(status_code=404, detail="No batch analysis run yet. Upload an .xlsx file first.")
+    return StreamingResponse(
+        io.BytesIO(_last_batch_xlsx),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=cfss_batch_results.xlsx"},
+    )
 
 
 # ---------------------------------------------------------------------------
