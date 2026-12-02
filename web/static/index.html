@@ -477,14 +477,6 @@ html, body { height: 100%; font-family: var(--font); background: var(--canvas-bg
 
     <!-- CENTER CAD CANVAS -->
     <section class="canvas-pane">
-      <div class="stage-bar" id="stage-bar">
-        <button type="button" class="stage-pill active" data-stage="gross" onclick="setStage('gross')">Gross</button>
-        <button type="button" class="stage-pill" data-stage="local_iter1" onclick="setStage('local_iter1')" disabled>Local 1</button>
-        <button type="button" class="stage-pill" data-stage="local_iter2" onclick="setStage('local_iter2')" disabled>Local 2</button>
-        <button type="button" class="stage-pill" data-stage="local_iter3" onclick="setStage('local_iter3')" disabled>Local 3</button>
-        <button type="button" class="stage-pill" data-stage="distortional" onclick="setStage('distortional')" disabled>Distortional</button>
-      </div>
-
       <div class="canvas-tools-left">
         <button type="button" class="tool-circle" id="btn-grid" title="Toggle Grid" onclick="toggleGrid()">#</button>
         <button type="button" class="tool-circle" id="btn-dims" title="Toggle Dimensions" onclick="toggleDims()">📏</button>
@@ -517,20 +509,23 @@ html, body { height: 100%; font-family: var(--font); background: var(--canvas-bg
       </svg>
 
       <div class="canvas-watermark" id="canvas-watermark">
-        <strong>Preview:</strong> Gross C-Section &bull; Drag to pan, scroll to zoom
+        <strong>C-Section CAD</strong> &bull; Drag to pan, scroll to zoom
       </div>
 
       <div class="floating-summary">
         <div class="floating-summary-hdr">
-          <span>Buckling Summary</span>
+          <span>Gross Section Properties</span>
           <span id="fs-badge" style="color:var(--copper)">Preview</span>
         </div>
         <div class="floating-summary-body">
           <div class="fs-row"><span class="fs-k">Dimensions</span><span class="fs-v" id="fs-dims">—</span></div>
-          <div class="fs-row"><span class="fs-k">Gross Area Ag</span><span class="fs-v" id="fs-ag">—</span></div>
-          <div class="fs-row"><span class="fs-k">Effective Aeff</span><span class="fs-v" id="fs-aeff">—</span></div>
-          <div class="fs-row"><span class="fs-k">Nb,Rd</span><span class="fs-v" id="fs-nbrd">—</span></div>
-          <div class="fs-row"><span class="fs-k">Design Load Ned</span><span class="fs-v" id="fs-ned">—</span></div>
+          <div class="fs-row"><span class="fs-k">Gross Area, Ag</span><span class="fs-v" id="fs-ag">—</span></div>
+          <div class="fs-row"><span class="fs-k">Centroid (cx, cy)</span><span class="fs-v" id="fs-cent">—</span></div>
+          <div class="fs-row"><span class="fs-k">Major Inertia, Ixx</span><span class="fs-v" id="fs-ixx">—</span></div>
+          <div class="fs-row"><span class="fs-k">Minor Inertia, Iyy</span><span class="fs-v" id="fs-iyy">—</span></div>
+          <div class="fs-row"><span class="fs-k">Torsion Const, It</span><span class="fs-v" id="fs-it">—</span></div>
+          <div class="fs-row"><span class="fs-k">Warping Const, Iw</span><span class="fs-v" id="fs-iw">—</span></div>
+          <div class="fs-row"><span class="fs-k">Shear Center, Xs</span><span class="fs-v" id="fs-xs">—</span></div>
         </div>
       </div>
     </section>
@@ -861,28 +856,17 @@ function drawCad() {
 
   const ov = el('overlay-group');
   ov.innerHTML = '';
-  if (state.lastData && state.lastData.buckling_modes && state.stage !== 'gross') {
-    const m = state.lastData.buckling_modes[state.stage];
-    if (m) {
-      const beff_w = Number(m.beff_w || 0);
-      const cx_eff = Number(m.cx || m.eff_cent || 0);
-      const sw = Math.max(0.7, 1.3 / state.zoom);
-
-      if (beff_w > 0 && beff_w < bw) {
-        const lostW = bw - beff_w;
-        const yMid = h / 2 - lostW / 2;
-        ov.innerHTML += `<rect x="0" y="${yMid}" width="${t}" height="${lostW}" fill="rgba(239,68,68,0.45)" stroke="#dc2626" stroke-width="${sw}" />`;
-      }
-      if (cx_eff > 0) {
-        const rDot = Math.max(1.5, 3.2 / state.zoom);
-        ov.innerHTML += `
-          <circle cx="${cx_eff}" cy="${h/2}" r="${rDot}" fill="#d97706" stroke="#fff" stroke-width="${sw*0.6}" />
-          <text x="${cx_eff + rDot*1.5}" y="${h/2 - rDot}" font-size="${Math.max(4, 9/state.zoom)}" fill="#b45309" font-weight="700" font-family="Consolas, monospace">cx=${cx_eff.toFixed(2)}</text>
-        `;
-      }
-      if (state.stage === 'distortional' && Number(m.Ceff || 0) > 0) {
-        ov.innerHTML += `<text x="${b + 6}" y="${h - lip/2}" font-size="${Math.max(4, 8.5/state.zoom)}" fill="#b45309" font-weight="700" font-family="Consolas, monospace">Ceff=${Number(m.Ceff).toFixed(2)} | tred=${Number(m.t_red).toFixed(2)}</text>`;
-      }
+  if (state.lastData && state.lastData.buckling_modes && state.lastData.buckling_modes.gross) {
+    const g = state.lastData.buckling_modes.gross;
+    const cx = Number(g.cx || 0);
+    const cy = Number(g.cy || 0);
+    const sw = Math.max(0.7, 1.2 / state.zoom);
+    if (cx > 0) {
+      const rDot = Math.max(1.5, 3.0 / state.zoom);
+      ov.innerHTML += `
+        <circle cx="${cx}" cy="${h - cy}" r="${rDot}" fill="#d97706" stroke="#fff" stroke-width="${sw*0.6}" />
+        <text x="${cx + rDot*1.5}" y="${h - cy - rDot}" font-size="${Math.max(4, 8.5/state.zoom)}" fill="#b45309" font-weight="700" font-family="Consolas, monospace">CG (${cx.toFixed(2)}, ${cy.toFixed(2)})</text>
+      `;
     }
   }
 
@@ -1115,19 +1099,39 @@ function fmt(v) {
   return Number(v).toFixed(4);
 }
 
+function findGroupVal(groups, needle) {
+  for (const g of (groups || [])) {
+    for (const it of (g.items || [])) {
+      if (it.label && it.label.includes(needle)) return it.value;
+    }
+  }
+  return null;
+}
+
+function fmtSci(v) {
+  if (v === null || v === undefined || v === 'N/A') return 'N/A';
+  const n = Number(v);
+  if (!Number.isFinite(n)) return String(v);
+  if (Math.abs(n) >= 1e7) return n.toExponential(3);
+  return n.toFixed(2);
+}
+
 function renderResults(data) {
   el('result-name').textContent = data.section_name;
   const s = data.summary;
+  const gMode = (data.buckling_modes && data.buckling_modes.gross) || {};
 
-  document.querySelectorAll('.stage-pill').forEach(p => p.disabled = false);
   ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
   el('top-jump-results').style.display = 'inline-flex';
 
-  el('fs-badge').textContent = s.distortional_status === 'No Distortional Buckling' ? 'No Dist.' : 'Dist. Occurs';
-  el('fs-ag').textContent = `${fmt(s.Ag)} mm²`;
-  el('fs-aeff').textContent = `${fmt(s.Aeff)} mm²`;
-  el('fs-nbrd').textContent = `${fmt(s.NbRd_kN)} kN`;
-  el('fs-ned').textContent = `${fmt(s.Ned_kN)} kN`;
+  el('fs-badge').textContent = 'Calculated';
+  el('fs-ag').textContent   = `${fmt(s.Ag)} mm²`;
+  el('fs-cent').textContent = `(${fmt(gMode.cx)}, ${fmt(gMode.cy)})`;
+  el('fs-ixx').textContent  = `${fmtSci(findGroupVal(data.groups, 'Major, Ixx'))} mm⁴`;
+  el('fs-iyy').textContent  = `${fmtSci(findGroupVal(data.groups, 'Minor, Iyy'))} mm⁴`;
+  el('fs-it').textContent   = `${fmtSci(findGroupVal(data.groups, 'Torsion Constant, It'))} mm⁴`;
+  el('fs-iw').textContent   = `${fmtSci(findGroupVal(data.groups, 'Warping Constant, Iw'))} mm⁶`;
+  el('fs-xs').textContent   = `${fmt(findGroupVal(data.groups, 'Shear Center X, Xs'))} mm`;
 
   const stats = [
     { label: 'Gross Area Ag', value: fmt(s.Ag), unit: 'mm²' },
