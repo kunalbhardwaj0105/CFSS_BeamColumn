@@ -1,1150 +1,1875 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CFSS Beam-Column — Steel Buckling Studio</title>
-<style>
-/* ==================== RESET & DISTINCT GRAPHITE-COPPER-TEAL THEME ==================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --topbar-bg: #14171d;
-  --sidebar-bg: #181c24;
-  --sidebar-card: #202631;
-  --inspector-bg: #181c24;
-  --canvas-bg: #fcfcfb;
-  --copper: #d97706;
-  --copper-bright: #f59e0b;
-  --copper-hover: #b45309;
-  --teal: #0d9488;
-  --teal-dark: #0f766e;
-  --danger: #ef4444;
-  --text-dark: #111827;
-  --text-muted: #6b7280;
-  --text-light: #f3f4f6;
-  --text-dim: #9ca3af;
-  --border-light: #e5e7eb;
-  --border-dark: #2d3544;
-  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --mono: 'Cascadia Code', 'Consolas', monospace;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFSS Beam-Column — Steel Buckling Studio</title>
+  <style>
+    /* ==================== RESET & DISTINCT GRAPHITE-COPPER-TEAL THEME ==================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-html, body { height: 100%; font-family: var(--font); background: var(--canvas-bg); color: var(--text-dark); }
+    :root {
+      --topbar-bg: #14171d;
+      --sidebar-bg: #181c24;
+      --sidebar-card: #202631;
+      --inspector-bg: #181c24;
+      --canvas-bg: #fcfcfb;
+      --copper: #d97706;
+      --copper-bright: #f59e0b;
+      --copper-hover: #b45309;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --danger: #ef4444;
+      --text-dark: #111827;
+      --text-muted: #6b7280;
+      --text-light: #f3f4f6;
+      --text-dim: #9ca3af;
+      --border-light: #e5e7eb;
+      --border-dark: #2d3544;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'Consolas', monospace;
+    }
 
-/* ==================== TOP BAR ==================== */
-.topbar {
-  min-height: 58px; height: auto; background: var(--topbar-bg); border-bottom: 2px solid var(--copper);
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: .55rem 1rem; padding: .45rem 1.25rem;
-  position: sticky; top: 0; z-index: 40; color: var(--text-light);
-}
-.brand { display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
-.brand-logo {
-  width: 34px; height: 34px; border-radius: 8px;
-  background: linear-gradient(135deg, var(--copper), var(--teal));
-  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem;
-}
-.brand-title { font-weight: 700; font-size: 1rem; color: #fff; letter-spacing: .01em; }
-.brand-sub { font-size: .72rem; color: var(--text-dim); display: block; line-height: 1.15; }
+    html,
+    body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--canvas-bg);
+      color: var(--text-dark);
+    }
 
-/* Mode switcher pill in topbar */
-.mode-switch {
-  display: flex; background: #222834; padding: .24rem; border-radius: 9px;
-  border: 1px solid var(--border-dark); gap: .25rem; flex-shrink: 0;
-}
-.mode-btn {
-  border: none; background: transparent; color: var(--text-dim); padding: .38rem .85rem;
-  border-radius: 7px; font-size: .8rem; font-weight: 600; cursor: pointer; transition: all .15s;
-  white-space: nowrap;
-}
-.mode-btn:hover { color: #fff; }
-.mode-btn.active { background: var(--copper); color: #fff; box-shadow: 0 2px 8px rgba(217,119,6,.35); }
+    /* ==================== TOP BAR ==================== */
+    .topbar {
+      min-height: 58px;
+      height: auto;
+      background: var(--topbar-bg);
+      border-bottom: 2px solid var(--copper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .55rem 1rem;
+      padding: .45rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      color: var(--text-light);
+    }
 
-.topbar-actions { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
-.top-btn {
-  display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .75rem;
-  border-radius: 6px; border: 1px solid var(--border-dark); background: #222834;
-  color: var(--text-light); font-size: .8rem; font-weight: 600; cursor: pointer; transition: all .15s;
-  white-space: nowrap; flex-shrink: 0;
-}
-.top-btn:hover { background: #2d3544; border-color: #4b5563; }
-.top-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-.top-btn.primary:hover { background: var(--teal-dark); }
-.top-btn.copper { background: var(--copper); color: #fff; border-color: var(--copper); }
-.top-btn.copper:hover { background: var(--copper-hover); }
-.top-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-shrink: 0;
+    }
 
-.status-pill {
-  font-size: .74rem; font-weight: 600; padding: .28rem .65rem; border-radius: 999px;
-  background: #222834; color: var(--text-dim); border: 1px solid var(--border-dark);
-}
-.status-pill.ok { background: rgba(13,148,136,.2); color: #5eead4; border-color: var(--teal); }
-.status-pill.busy { background: rgba(245,158,11,.2); color: #fcd34d; border-color: var(--copper); }
-.status-pill.err { background: rgba(239,68,68,.2); color: #fca5a5; border-color: var(--danger); }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--copper), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
 
-/* ==================== VIEW CONTAINERS ==================== */
-.view-section { display: none; }
-.view-section.active { display: block; }
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      letter-spacing: .01em;
+    }
 
-/* ==================== 3-COLUMN WORKBENCH ==================== */
-.workbench {
-  display: grid;
-  grid-template-columns: 270px 1fr 345px;
-  height: calc(100vh - 58px);
-  min-height: 580px;
-  overflow: hidden;
-}
-@media (max-width: 1180px) {
-  .workbench { grid-template-columns: 1fr; height: auto; overflow: visible; }
-  .canvas-pane { min-height: 460px; }
-  .stage-bar { max-width: calc(100% - 104px); flex-wrap: wrap; justify-content: center; }
-}
-@media (max-width: 720px) {
-  .brand-sub { display: none; }
-  .topbar { padding: .45rem .75rem; }
-  .top-btn { padding: .34rem .58rem; font-size: .75rem; }
-  .mode-btn { padding: .34rem .62rem; font-size: .75rem; }
-  .floating-summary { width: 205px; }
-  .canvas-watermark { display: none; }
-}
+    .brand-sub {
+      font-size: .72rem;
+      color: var(--text-dim);
+      display: block;
+      line-height: 1.15;
+    }
 
-/* ==================== LEFT SIDEBAR ==================== */
-.sidebar {
-  background: var(--sidebar-bg); color: var(--text-light);
-  border-right: 1px solid var(--border-dark);
-  display: flex; flex-direction: column; overflow-y: auto; padding: .85rem; gap: .85rem;
-}
-.unit-row {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: .77rem; color: var(--text-dim); padding-bottom: .6rem;
-  border-bottom: 1px solid var(--border-dark);
-}
-.unit-badge {
-  background: #222834; color: var(--copper-bright); font-weight: 600; font-size: .73rem;
-  padding: .22rem .55rem; border-radius: 5px; border: 1px solid var(--border-dark);
-}
+    /* Mode switcher pill in topbar */
+    .mode-switch {
+      display: flex;
+      background: #222834;
+      padding: .24rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-dark);
+      gap: .25rem;
+      flex-shrink: 0;
+    }
 
-.side-section {
-  background: var(--sidebar-card); border: 1px solid var(--border-dark);
-  border-radius: 9px; overflow: hidden;
-}
-.side-header {
-  padding: .55rem .75rem; font-size: .79rem; font-weight: 600; color: var(--copper-bright);
-  display: flex; align-items: center; justify-content: space-between;
-  background: rgba(255,255,255,.025); border-bottom: 1px solid var(--border-dark);
-}
-.side-body { padding: .6rem; display: flex; flex-direction: column; gap: .4rem; }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      padding: .38rem .85rem;
+      border-radius: 7px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
 
-.tpl-btn {
-  display: flex; align-items: center; gap: .55rem; width: 100%;
-  background: rgba(255,255,255,.03); border: 1px solid transparent; border-radius: 6px;
-  padding: .46rem .6rem; color: var(--text-light); font-size: .79rem; font-weight: 500;
-  cursor: pointer; text-align: left; transition: all .15s;
-}
-.tpl-btn:hover { background: rgba(13,148,136,.18); border-color: rgba(13,148,136,.45); }
-.tpl-btn.active { background: rgba(13,148,136,.26); border-color: var(--teal); color: #fff; }
-.tpl-icon {
-  width: 22px; height: 22px; border-radius: 5px; background: rgba(217,119,6,.2);
-  color: var(--copper-bright); display: grid; place-items: center; font-family: var(--mono); font-size: .78rem; font-weight: 700;
-}
+    .mode-btn:hover {
+      color: #fff;
+    }
 
-.db-search {
-  width: 100%; padding: .42rem .6rem; border-radius: 5px; border: 1px solid var(--border-dark);
-  background: #11151b; color: #fff; font-size: .78rem; outline: none;
-}
-.db-search:focus { border-color: var(--teal); }
-.db-list {
-  max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: .25rem; margin-top: .25rem;
-}
-.db-item {
-  background: transparent; border: 1px solid transparent; border-radius: 5px;
-  padding: .36rem .5rem; color: var(--text-dim); font-size: .76rem; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center; text-align: left;
-}
-.db-item:hover { background: rgba(255,255,255,.05); color: #fff; }
-.db-dims { font-family: var(--mono); font-size: .69rem; opacity: .78; }
+    .mode-btn.active {
+      background: var(--copper);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, .35);
+    }
 
-.preset-select-hidden {
-  width: 100%; padding: .38rem .5rem; border-radius: 5px; border: 1px solid var(--border-dark);
-  background: #11151b; color: #e5e7eb; font-size: .76rem;
-}
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      flex-wrap: wrap;
+    }
 
-/* ==================== CENTER CAD CANVAS ==================== */
-.canvas-pane {
-  position: relative; background: var(--canvas-bg); overflow: hidden;
-  display: flex; flex-direction: column;
-}
-#cad-svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
-#cad-svg:active { cursor: grabbing; }
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .4rem .75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-dark);
+      background: #222834;
+      color: var(--text-light);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-.canvas-tools-left, .canvas-tools-right {
-  position: absolute; top: 14px; display: flex; flex-direction: column; gap: .45rem; z-index: 10;
-}
-.canvas-tools-left { left: 14px; }
-.canvas-tools-right { right: 14px; }
+    .top-btn:hover {
+      background: #2d3544;
+      border-color: #4b5563;
+    }
 
-.tool-circle {
-  width: 34px; height: 34px; border-radius: 9px; border: none;
-  background: var(--topbar-bg); color: var(--copper-bright); font-size: .92rem; font-weight: 700;
-  display: grid; place-items: center; cursor: pointer;
-  box-shadow: 0 2px 8px rgba(17,24,39,.18); transition: transform .12s, background .12s;
-}
-.tool-circle:hover { background: #262c38; transform: scale(1.06); }
-.tool-circle.secondary {
-  background: #fff; color: var(--text-dark); border: 1px solid var(--border-light);
-}
-.tool-circle.secondary:hover { background: #fef3c7; border-color: var(--copper); }
-.tool-circle.active { background: var(--teal); color: #fff; }
+    .top-btn.primary {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
 
-.stage-bar {
-  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-  background: rgba(20,23,29,.92); backdrop-filter: blur(8px);
-  border: 1px solid var(--border-dark); border-radius: 10px;
-  padding: .25rem; display: flex; gap: .2rem; z-index: 10;
-  box-shadow: 0 4px 14px rgba(17,24,39,.14);
-}
-.stage-pill {
-  border: none; background: transparent; padding: .32rem .72rem; border-radius: 7px;
-  font-size: .75rem; font-weight: 600; color: var(--text-dim); cursor: pointer; transition: all .15s;
-}
-.stage-pill:hover { color: #fff; background: rgba(255,255,255,.08); }
-.stage-pill.active { background: var(--teal); color: #fff; }
-.stage-pill:disabled { opacity: .35; cursor: not-allowed; }
+    .top-btn.primary:hover {
+      background: var(--teal-dark);
+    }
 
-.floating-summary {
-  position: absolute; bottom: 14px; right: 14px; width: 260px;
-  background: rgba(255,255,255,.96); backdrop-filter: blur(6px);
-  border: 1px solid var(--border-light); border-top: 3px solid var(--teal); border-radius: 9px;
-  box-shadow: 0 6px 20px rgba(17,24,39,.1); overflow: hidden; z-index: 10;
-}
-.floating-summary-hdr {
-  background: #f9fafb; padding: .45rem .75rem; font-size: .76rem; font-weight: 700;
-  color: var(--text-dark); display: flex; justify-content: space-between; align-items: center;
-  border-bottom: 1px solid var(--border-light);
-}
-.floating-summary-body { padding: .5rem .75rem; font-size: .75rem; display: flex; flex-direction: column; gap: .25rem; }
-.fs-row { display: flex; justify-content: space-between; }
-.fs-k { color: var(--text-muted); }
-.fs-v { font-family: var(--mono); font-weight: 700; color: var(--teal-dark); }
+    .top-btn.copper {
+      background: var(--copper);
+      color: #fff;
+      border-color: var(--copper);
+    }
 
-.canvas-watermark {
-  position: absolute; bottom: 14px; left: 14px; z-index: 10;
-  background: rgba(255,255,255,.94); border: 1px solid var(--border-light);
-  border-radius: 7px; padding: .35rem .7rem; font-size: .73rem; color: var(--text-muted);
-}
-.canvas-watermark strong { color: var(--text-dark); }
+    .top-btn.copper:hover {
+      background: var(--copper-hover);
+    }
 
-/* ==================== RIGHT INSPECTOR ==================== */
-.inspector {
-  background: var(--inspector-bg); color: var(--text-light);
-  border-left: 1px solid var(--border-dark);
-  display: flex; flex-direction: column; overflow: hidden;
-}
-.insp-header { padding: .85rem 1rem .65rem; border-bottom: 1px solid var(--border-dark); }
-.insp-title { font-size: 1.02rem; font-weight: 700; color: #fff; }
-.insp-sub { font-size: .74rem; color: var(--copper-bright); margin-top: .1rem; }
+    .top-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
 
-.insp-tabs { display: flex; background: #12161d; border-bottom: 1px solid var(--border-dark); padding: 0 .6rem; }
-.insp-tab {
-  flex: 1; background: transparent; border: none; border-bottom: 2px solid transparent;
-  padding: .6rem .4rem; color: var(--text-dim); font-size: .8rem; font-weight: 600;
-  cursor: pointer; transition: all .15s;
-}
-.insp-tab:hover { color: #fff; }
-.insp-tab.active { color: var(--copper-bright); border-bottom-color: var(--copper); background: rgba(217,119,6,.08); }
+    .status-pill {
+      font-size: .74rem;
+      font-weight: 600;
+      padding: .28rem .65rem;
+      border-radius: 999px;
+      background: #222834;
+      color: var(--text-dim);
+      border: 1px solid var(--border-dark);
+    }
 
-.insp-scroll { flex: 1; overflow-y: auto; padding: .9rem 1rem; }
-.insp-panel { display: none; flex-direction: column; gap: .7rem; }
-.insp-panel.active { display: flex; }
+    .status-pill.ok {
+      background: rgba(13, 148, 136, .2);
+      color: #5eead4;
+      border-color: var(--teal);
+    }
 
-.field-group { display: flex; flex-direction: column; gap: .22rem; }
-.field-group label { font-size: .76rem; color: var(--text-dim); font-weight: 500; }
-.input-wrap {
-  display: flex; align-items: center; background: #fff; border-radius: 6px;
-  border: 2px solid transparent; overflow: hidden;
-}
-.input-wrap:focus-within { border-color: var(--copper); }
-.input-wrap input, .input-wrap select {
-  width: 100%; border: none; outline: none; padding: .44rem .6rem;
-  font-size: .86rem; color: var(--text-dark); font-family: var(--mono); background: transparent;
-}
-.input-wrap input.text-val { font-family: var(--font); font-weight: 600; }
-.unit-tag {
-  padding: 0 .55rem; font-size: .72rem; color: var(--text-muted); font-weight: 600;
-  background: #f3f4f6; border-left: 1px solid #e5e7eb; align-self: stretch;
-  display: flex; align-items: center;
-}
-.field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .status-pill.busy {
+      background: rgba(245, 158, 11, .2);
+      color: #fcd34d;
+      border-color: var(--copper);
+    }
 
-.info-note {
-  background: rgba(13,148,136,.12); border: 1px solid rgba(13,148,136,.35);
-  border-radius: 6px; padding: .55rem .7rem; font-size: .74rem; color: #99f6e4; line-height: 1.45;
-}
-.error-banner {
-  display: none; background: rgba(239,68,68,.18); border: 1px solid #ef4444;
-  border-radius: 6px; padding: .55rem .7rem; font-size: .78rem; color: #fecaca;
-}
-.error-banner.active { display: block; }
+    .status-pill.err {
+      background: rgba(239, 68, 68, .2);
+      color: #fca5a5;
+      border-color: var(--danger);
+    }
 
-.insp-footer { padding: .8rem 1rem; border-top: 1px solid var(--border-dark); background: #14171d; }
-.btn-calc {
-  width: 100%; padding: .68rem 1rem; border: none; border-radius: 7px;
-  background: linear-gradient(135deg, var(--copper), var(--copper-hover)); color: #fff;
-  font-size: .92rem; font-weight: 700; cursor: pointer; transition: all .15s;
-  box-shadow: 0 3px 12px rgba(217,119,6,.35);
-}
-.btn-calc:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.btn-calc:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    /* ==================== VIEW CONTAINERS ==================== */
+    .view-section {
+      display: none;
+    }
 
-/* ==================== BATCH EXCEL PIPELINE VIEW ==================== */
-.batch-container {
-  max-width: 1280px; margin: 0 auto; padding: 1.75rem 1.5rem;
-}
-.batch-hero {
-  background: linear-gradient(135deg, #181c24 0%, #242b38 100%);
-  color: #fff; border-radius: 12px; padding: 1.5rem 1.75rem;
-  border-left: 5px solid var(--copper);
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-.batch-hero h2 { font-size: 1.3rem; margin-bottom: .3rem; }
-.batch-hero p { font-size: .86rem; color: var(--text-dim); max-width: 720px; }
+    .view-section.active {
+      display: block;
+    }
 
-.col-pills { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .65rem; }
-.col-pill {
-  font-family: var(--mono); font-size: .72rem; background: rgba(13,148,136,.22);
-  color: #5eead4; border: 1px solid rgba(13,148,136,.45); padding: .18rem .5rem; border-radius: 5px;
-}
+    /* ==================== 3-COLUMN WORKBENCH ==================== */
+    .workbench {
+      display: grid;
+      grid-template-columns: 270px 1fr 345px;
+      height: calc(100vh - 58px);
+      min-height: 580px;
+      overflow: hidden;
+    }
 
-.dropzone {
-  background: #fff; border: 2px dashed #cbd5e1; border-radius: 12px;
-  padding: 2.25rem 1.5rem; text-align: center; cursor: pointer; transition: all .2s;
-  margin-bottom: 1.25rem;
-}
-.dropzone:hover, .dropzone.dragover {
-  border-color: var(--copper); background: #fffbeb;
-}
-.dropzone h3 { font-size: 1.05rem; color: var(--text-dark); margin-bottom: .35rem; }
-.dropzone p { font-size: .84rem; color: var(--text-muted); }
+    @media (max-width: 1180px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
 
-.batch-actions {
-  display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem;
-}
+      .canvas-pane {
+        min-height: 460px;
+      }
 
-.batch-table-wrap {
-  background: #fff; border: 1px solid var(--border-light); border-radius: 10px;
-  overflow: hidden; box-shadow: 0 2px 8px rgba(17,24,39,.05);
-}
-.batch-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
-.batch-table th {
-  background: #181c24; color: #fff; text-align: left; padding: .6rem .8rem; font-weight: 600;
-}
-.batch-table td { padding: .52rem .8rem; border-bottom: 1px solid var(--border-light); }
-.batch-table tr:hover td { background: #f9fafb; }
-.badge-pass { background: #d1fae5; color: #065f46; font-weight: 700; font-size: .72rem; padding: .18rem .5rem; border-radius: 999px; }
-.badge-fail { background: #fee2e2; color: #991b1b; font-weight: 700; font-size: .72rem; padding: .18rem .5rem; border-radius: 999px; }
+      .stage-bar {
+        max-width: calc(100% - 104px);
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
 
-/* ==================== RESULTS SECTION (SINGLE SECTION) ==================== */
-#results-area { display: none; max-width: 1440px; margin: 0 auto; padding: 1.5rem; }
-#results-area.active { display: block; }
+    @media (max-width: 720px) {
+      .brand-sub {
+        display: none;
+      }
 
-.res-header {
-  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;
-}
-.res-header h2 { font-size: 1.22rem; color: var(--text-dark); }
+      .topbar {
+        padding: .45rem .75rem;
+      }
 
-.summary-cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: .75rem; margin-bottom: 1.25rem;
-}
-.summary-stat {
-  background: #fff; border: 1px solid var(--border-light); border-top: 3px solid var(--copper);
-  border-radius: 8px; padding: .8rem 1rem; box-shadow: 0 1px 2px rgba(17,24,39,.04);
-}
-.summary-stat .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
-.summary-stat .value { font-size: 1.25rem; font-weight: 700; color: var(--teal-dark); font-family: var(--mono); margin-top: .15rem; }
-.summary-stat .unit { font-size: .72rem; color: var(--text-muted); }
+      .top-btn {
+        padding: .34rem .58rem;
+        font-size: .75rem;
+      }
 
-.res-card {
-  background: #fff; border: 1px solid var(--border-light); border-radius: 9px;
-  box-shadow: 0 1px 3px rgba(17,24,39,.06); overflow: hidden;
-}
-.res-tabs { display: flex; border-bottom: 1px solid var(--border-light); background: #f9fafb; padding: 0 1rem; }
-.res-tab-btn {
-  background: none; border: none; border-bottom: 2px solid transparent; padding: .7rem 1.1rem;
-  font-size: .85rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
-}
-.res-tab-btn.active { color: var(--copper-hover); border-bottom-color: var(--copper); background: #fff; }
-.res-tab-panel { display: none; padding: 1.25rem; }
-.res-tab-panel.active { display: block; }
+      .mode-btn {
+        padding: .34rem .62rem;
+        font-size: .75rem;
+      }
 
-.prop-filter {
-  width: 100%; max-width: 340px; padding: .45rem .7rem; border: 1px solid var(--border-light);
-  border-radius: 6px; font-size: .84rem; margin-bottom: 1rem;
-}
-.prop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 1.25rem; }
-@media (max-width: 600px) { .prop-grid { grid-template-columns: 1fr; } }
+      .floating-summary {
+        width: 205px;
+      }
 
-.prop-table { width: 100%; border-collapse: collapse; font-size: .82rem; border: 1px solid var(--border-light); border-radius: 6px; overflow: hidden; }
-.prop-table caption {
-  text-align: left; font-weight: 700; font-size: .86rem; color: #fff;
-  padding: .5rem .75rem; background: #181c24; border-bottom: 2px solid var(--copper);
-}
-.prop-table th, .prop-table td { padding: .38rem .7rem; border-bottom: 1px solid var(--border-light); text-align: left; }
-.prop-table th { font-weight: 500; color: var(--text-muted); width: 62%; }
-.prop-table td { font-weight: 700; font-family: var(--mono); text-align: right; color: var(--text-dark); }
-.prop-table tr.starred th, .prop-table tr.starred td { color: var(--teal-dark); background: #f0fdfa; }
+      .canvas-watermark {
+        display: none;
+      }
+    }
 
-.mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-.mode-card { border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; }
-.mode-header { background: #181c24; padding: .6rem .9rem; font-weight: 700; font-size: .86rem; color: var(--copper-bright); border-bottom: 2px solid var(--copper); }
-.mode-body { padding: .65rem .9rem; }
-.mode-row { display: flex; justify-content: space-between; padding: .22rem 0; font-size: .81rem; border-bottom: 1px dashed #f3f4f6; }
-.mode-row .mk { color: var(--text-muted); }
-.mode-row .mv { font-weight: 700; font-family: var(--mono); }
+    /* ==================== LEFT SIDEBAR ==================== */
+    .sidebar {
+      background: var(--sidebar-bg);
+      color: var(--text-light);
+      border-right: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: .85rem;
+      gap: .85rem;
+    }
 
-.diagram-container { text-align: center; margin: 1rem 0; }
-.diagram-container img { max-width: 100%; height: auto; border: 1px solid var(--border-light); border-radius: 8px; }
-</style>
+    .unit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .77rem;
+      color: var(--text-dim);
+      padding-bottom: .6rem;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .unit-badge {
+      background: #222834;
+      color: var(--copper-bright);
+      font-weight: 600;
+      font-size: .73rem;
+      padding: .22rem .55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-dark);
+    }
+
+    .side-section {
+      background: var(--sidebar-card);
+      border: 1px solid var(--border-dark);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .side-header {
+      padding: .55rem .75rem;
+      font-size: .79rem;
+      font-weight: 600;
+      color: var(--copper-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, .025);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .side-body {
+      padding: .6rem;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+
+    .tpl-btn {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      width: 100%;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: .46rem .6rem;
+      color: var(--text-light);
+      font-size: .79rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all .15s;
+    }
+
+    .tpl-btn:hover {
+      background: rgba(13, 148, 136, .18);
+      border-color: rgba(13, 148, 136, .45);
+    }
+
+    .tpl-btn.active {
+      background: rgba(13, 148, 136, .26);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .tpl-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(217, 119, 6, .2);
+      color: var(--copper-bright);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .db-search {
+      width: 100%;
+      padding: .42rem .6rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-dark);
+      background: #11151b;
+      color: #fff;
+      font-size: .78rem;
+      outline: none;
+    }
+
+    .db-search:focus {
+      border-color: var(--teal);
+    }
+
+    .db-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+      margin-top: .25rem;
+    }
+
+    .db-item {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: .36rem .5rem;
+      color: var(--text-dim);
+      font-size: .76rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+
+    .db-item:hover {
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+    }
+
+    .db-dims {
+      font-family: var(--mono);
+      font-size: .69rem;
+      opacity: .78;
+    }
+
+    .preset-select-hidden {
+      width: 100%;
+      padding: .38rem .5rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-dark);
+      background: #11151b;
+      color: #e5e7eb;
+      font-size: .76rem;
+    }
+
+    /* ==================== CENTER CAD CANVAS ==================== */
+    .canvas-pane {
+      position: relative;
+      background: var(--canvas-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #cad-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      user-select: none;
+    }
+
+    #cad-svg:active {
+      cursor: grabbing;
+    }
+
+    .canvas-tools-left,
+    .canvas-tools-right {
+      position: absolute;
+      top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      z-index: 10;
+    }
+
+    .canvas-tools-left {
+      left: 14px;
+    }
+
+    .canvas-tools-right {
+      right: 14px;
+    }
+
+    .tool-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: var(--topbar-bg);
+      color: var(--copper-bright);
+      font-size: .92rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, .18);
+      transition: transform .12s, background .12s;
+    }
+
+    .tool-circle:hover {
+      background: #262c38;
+      transform: scale(1.06);
+    }
+
+    .tool-circle.secondary {
+      background: #fff;
+      color: var(--text-dark);
+      border: 1px solid var(--border-light);
+    }
+
+    .tool-circle.secondary:hover {
+      background: #fef3c7;
+      border-color: var(--copper);
+    }
+
+    .tool-circle.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .stage-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 23, 29, .92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: .25rem;
+      display: flex;
+      gap: .2rem;
+      z-index: 10;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, .14);
+    }
+
+    .stage-pill {
+      border: none;
+      background: transparent;
+      padding: .32rem .72rem;
+      border-radius: 7px;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .stage-pill:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .stage-pill.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .stage-pill:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .floating-summary {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 260px;
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--teal);
+      border-radius: 9px;
+      box-shadow: 0 6px 20px rgba(17, 24, 39, .1);
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .floating-summary-hdr {
+      background: #f9fafb;
+      padding: .45rem .75rem;
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .floating-summary-body {
+      padding: .5rem .75rem;
+      font-size: .75rem;
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+
+    .fs-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .fs-k {
+      color: var(--text-muted);
+    }
+
+    .fs-v {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+
+    .canvas-watermark {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(255, 255, 255, .94);
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: .35rem .7rem;
+      font-size: .73rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-watermark strong {
+      color: var(--text-dark);
+    }
+
+    /* ==================== RIGHT INSPECTOR ==================== */
+    .inspector {
+      background: var(--inspector-bg);
+      color: var(--text-light);
+      border-left: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .insp-header {
+      padding: .85rem 1rem .65rem;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .insp-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .insp-sub {
+      font-size: .74rem;
+      color: var(--copper-bright);
+      margin-top: .1rem;
+    }
+
+    .insp-tabs {
+      display: flex;
+      background: #12161d;
+      border-bottom: 1px solid var(--border-dark);
+      padding: 0 .6rem;
+    }
+
+    .insp-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: .6rem .4rem;
+      color: var(--text-dim);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .insp-tab:hover {
+      color: #fff;
+    }
+
+    .insp-tab.active {
+      color: var(--copper-bright);
+      border-bottom-color: var(--copper);
+      background: rgba(217, 119, 6, .08);
+    }
+
+    .insp-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: .9rem 1rem;
+    }
+
+    .insp-panel {
+      display: none;
+      flex-direction: column;
+      gap: .7rem;
+    }
+
+    .insp-panel.active {
+      display: flex;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: .22rem;
+    }
+
+    .field-group label {
+      font-size: .76rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      overflow: hidden;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--copper);
+    }
+
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: .44rem .6rem;
+      font-size: .86rem;
+      color: var(--text-dark);
+      font-family: var(--mono);
+      background: transparent;
+    }
+
+    .input-wrap input.text-val {
+      font-family: var(--font);
+      font-weight: 600;
+    }
+
+    .unit-tag {
+      padding: 0 .55rem;
+      font-size: .72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #f3f4f6;
+      border-left: 1px solid #e5e7eb;
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .6rem;
+    }
+
+    .info-note {
+      background: rgba(13, 148, 136, .12);
+      border: 1px solid rgba(13, 148, 136, .35);
+      border-radius: 6px;
+      padding: .55rem .7rem;
+      font-size: .74rem;
+      color: #99f6e4;
+      line-height: 1.45;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, .18);
+      border: 1px solid #ef4444;
+      border-radius: 6px;
+      padding: .55rem .7rem;
+      font-size: .78rem;
+      color: #fecaca;
+    }
+
+    .error-banner.active {
+      display: block;
+    }
+
+    .insp-footer {
+      padding: .8rem 1rem;
+      border-top: 1px solid var(--border-dark);
+      background: #14171d;
+    }
+
+    .btn-calc {
+      width: 100%;
+      padding: .68rem 1rem;
+      border: none;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--copper), var(--copper-hover));
+      color: #fff;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+      box-shadow: 0 3px 12px rgba(217, 119, 6, .35);
+    }
+
+    .btn-calc:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-calc:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ==================== BATCH EXCEL PIPELINE VIEW ==================== */
+    .batch-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem;
+    }
+
+    .batch-hero {
+      background: linear-gradient(135deg, #181c24 0%, #242b38 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      border-left: 5px solid var(--copper);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .batch-hero h2 {
+      font-size: 1.3rem;
+      margin-bottom: .3rem;
+    }
+
+    .batch-hero p {
+      font-size: .86rem;
+      color: var(--text-dim);
+      max-width: 720px;
+    }
+
+    .col-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .65rem;
+    }
+
+    .col-pill {
+      font-family: var(--mono);
+      font-size: .72rem;
+      background: rgba(13, 148, 136, .22);
+      color: #5eead4;
+      border: 1px solid rgba(13, 148, 136, .45);
+      padding: .18rem .5rem;
+      border-radius: 5px;
+    }
+
+    .dropzone {
+      background: #fff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 2.25rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      margin-bottom: 1.25rem;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--copper);
+      background: #fffbeb;
+    }
+
+    .dropzone h3 {
+      font-size: 1.05rem;
+      color: var(--text-dark);
+      margin-bottom: .35rem;
+    }
+
+    .dropzone p {
+      font-size: .84rem;
+      color: var(--text-muted);
+    }
+
+    .batch-actions {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .batch-table-wrap {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, .05);
+    }
+
+    .batch-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .83rem;
+    }
+
+    .batch-table th {
+      background: #181c24;
+      color: #fff;
+      text-align: left;
+      padding: .6rem .8rem;
+      font-weight: 600;
+    }
+
+    .batch-table td {
+      padding: .52rem .8rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .batch-table tr:hover td {
+      background: #f9fafb;
+    }
+
+    .badge-pass {
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 700;
+      font-size: .72rem;
+      padding: .18rem .5rem;
+      border-radius: 999px;
+    }
+
+    .badge-fail {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: .72rem;
+      padding: .18rem .5rem;
+      border-radius: 999px;
+    }
+
+    /* ==================== RESULTS SECTION (SINGLE SECTION) ==================== */
+    #results-area {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    #results-area.active {
+      display: block;
+    }
+
+    .res-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .res-header h2 {
+      font-size: 1.22rem;
+      color: var(--text-dark);
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: .75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-stat {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--copper);
+      border-radius: 8px;
+      padding: .8rem 1rem;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, .04);
+    }
+
+    .summary-stat .label {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+    }
+
+    .summary-stat .value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      font-family: var(--mono);
+      margin-top: .15rem;
+    }
+
+    .summary-stat .unit {
+      font-size: .72rem;
+      color: var(--text-muted);
+    }
+
+    .res-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, .06);
+      overflow: hidden;
+    }
+
+    .res-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-light);
+      background: #f9fafb;
+      padding: 0 1rem;
+    }
+
+    .res-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: .7rem 1.1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .res-tab-btn.active {
+      color: var(--copper-hover);
+      border-bottom-color: var(--copper);
+      background: #fff;
+    }
+
+    .res-tab-panel {
+      display: none;
+      padding: 1.25rem;
+    }
+
+    .res-tab-panel.active {
+      display: block;
+    }
+
+    .prop-filter {
+      width: 100%;
+      max-width: 340px;
+      padding: .45rem .7rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font-size: .84rem;
+      margin-bottom: 1rem;
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .prop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .prop-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .prop-table caption {
+      text-align: left;
+      font-weight: 700;
+      font-size: .86rem;
+      color: #fff;
+      padding: .5rem .75rem;
+      background: #181c24;
+      border-bottom: 2px solid var(--copper);
+    }
+
+    .prop-table th,
+    .prop-table td {
+      padding: .38rem .7rem;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .prop-table th {
+      font-weight: 500;
+      color: var(--text-muted);
+      width: 62%;
+    }
+
+    .prop-table td {
+      font-weight: 700;
+      font-family: var(--mono);
+      text-align: right;
+      color: var(--text-dark);
+    }
+
+    .prop-table tr.starred th,
+    .prop-table tr.starred td {
+      color: var(--teal-dark);
+      background: #f0fdfa;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .mode-card {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mode-header {
+      background: #181c24;
+      padding: .6rem .9rem;
+      font-weight: 700;
+      font-size: .86rem;
+      color: var(--copper-bright);
+      border-bottom: 2px solid var(--copper);
+    }
+
+    .mode-body {
+      padding: .65rem .9rem;
+    }
+
+    .mode-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .22rem 0;
+      font-size: .81rem;
+      border-bottom: 1px dashed #f3f4f6;
+    }
+
+    .mode-row .mk {
+      color: var(--text-muted);
+    }
+
+    .mode-row .mv {
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .diagram-container {
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .diagram-container img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- ==================== TOP BAR ==================== -->
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-logo">⬡</div>
-    <div>
-      <span class="brand-title">CFSS Beam-Column Studio</span>
-      <span class="brand-sub">Cold-Formed Steel Buckling &amp; EWM Analyzer &bull; EN 1993-1-1 / 1-3 / 1-5</span>
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⬡</div>
+      <div>
+        <span class="brand-title">CFSS Beam-Column Studio</span>
+        <span class="brand-sub">Cold-Formed Steel Buckling &amp; EWM Analyzer &bull; EN 1993-1-1 / 1-3 / 1-5</span>
+      </div>
     </div>
-  </div>
 
-  <div class="mode-switch">
-    <button type="button" class="mode-btn active" id="mode-single-btn" onclick="switchWorkspace('single')">⬡ Single Section CAD</button>
-    <button type="button" class="mode-btn" id="mode-batch-btn" onclick="switchWorkspace('batch')">📑 Batch Excel Pipeline</button>
-  </div>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="mode-single-btn" onclick="switchWorkspace('single')">⬡ Single
+        Section CAD</button>
+      <button type="button" class="mode-btn" id="mode-batch-btn" onclick="switchWorkspace('batch')">📑 Batch Excel
+        Pipeline</button>
+    </div>
 
-  <div class="topbar-actions">
-    <span class="status-pill" id="status-pill">Ready</span>
-    <button class="top-btn" id="top-xlsx" onclick="downloadXlsx()" disabled>📥 .xlsx</button>
-    <button class="top-btn" id="top-pdf" onclick="downloadPdf()" disabled>📄 PDF</button>
-    <button class="top-btn" id="top-summary" onclick="downloadImg('summary')" disabled>🖼 Summary</button>
-    <button class="top-btn" id="top-iter" onclick="downloadImg('iterations')" disabled>🖼 Iterations</button>
-    <button class="top-btn primary" id="top-jump-results" onclick="jumpToResults()" style="display:none">📊 Results ↓</button>
-    <button class="top-btn copper" id="top-calc" onclick="triggerCalculate()">▶ Calculate</button>
-  </div>
-</header>
+    <div class="topbar-actions">
+      <span class="status-pill" id="status-pill">Ready</span>
+      <button class="top-btn" id="top-xlsx" onclick="downloadXlsx()" disabled>📥 .xlsx</button>
+      <button class="top-btn" id="top-pdf" onclick="downloadPdf()" disabled>📄 PDF</button>
+      <button class="top-btn" id="top-summary" onclick="downloadImg('summary')" disabled>🖼 Summary</button>
+      <button class="top-btn" id="top-iter" onclick="downloadImg('iterations')" disabled>🖼 Iterations</button>
+      <button class="top-btn primary" id="top-jump-results" onclick="jumpToResults()" style="display:none">📊 Results
+        ↓</button>
+      <button class="top-btn copper" id="top-calc" onclick="triggerCalculate()">▶ Calculate</button>
+    </div>
+  </header>
 
-<!-- ==================== VIEW 1: SINGLE SECTION STUDIO ==================== -->
-<div class="view-section active" id="view-single">
-  <main class="workbench">
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
-      <div class="unit-row">
-        <span>Unit System</span>
-        <span class="unit-badge">mm &bull; N &bull; MPa</span>
-      </div>
+  <!-- ==================== VIEW 1: SINGLE SECTION STUDIO ==================== -->
+  <div class="view-section active" id="view-single">
+    <main class="workbench">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="unit-row">
+          <span>Unit System</span>
+          <span class="unit-badge">mm &bull; N &bull; MPa</span>
+        </div>
 
-      <div class="side-section">
-        <div class="side-header"><span>⬚ Channel Templates</span></div>
-        <div class="side-body">
-          <button type="button" class="tpl-btn active" id="tpl-lipped" onclick="applyTemplate('lipped')">
-            <span class="tpl-icon">C</span> Lipped Channel
+        <div class="side-section">
+          <div class="side-header"><span>⬚ Section Type</span></div>
+          <div class="side-body">
+            <button type="button" class="tpl-btn active" id="tpl-lipped" onclick="applyTemplate('lipped')">
+              <span class="tpl-icon">C</span> Lipped C-Channel
+            </button>
+            <div style="font-size:.73rem; color:var(--text-dim); line-height:1.45; padding:.25rem .15rem;">
+              Enter all geometry, material, and load inputs in the right-hand inspector, or switch to <strong>Batch Excel Pipeline</strong> above.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER CAD CANVAS -->
+      <section class="canvas-pane">
+        <div class="canvas-tools-left">
+          <button type="button" class="tool-circle" id="btn-grid" title="Toggle Grid" onclick="toggleGrid()">#</button>
+          <button type="button" class="tool-circle" id="btn-dims" title="Toggle Dimensions"
+            onclick="toggleDims()">📏</button>
+          <button type="button" class="tool-circle secondary" title="Reset View" onclick="resetZoom()">⌖</button>
+        </div>
+
+        <div class="canvas-tools-right">
+          <button type="button" class="tool-circle" title="Zoom In" onclick="zoomBy(1.2)">+</button>
+          <button type="button" class="tool-circle" title="Zoom Out" onclick="zoomBy(0.83)">−</button>
+          <button type="button" class="tool-circle secondary" title="Download SVG Snapshot"
+            onclick="downloadSvgSnapshot()">📷</button>
+        </div>
+
+        <svg id="cad-svg" viewBox="-120 -60 400 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="minor-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#eef2f6" stroke-width="0.6" />
+            </pattern>
+            <pattern id="major-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <rect width="50" height="50" fill="url(#minor-grid)" />
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#dbe2ea" stroke-width="1" />
+            </pattern>
+          </defs>
+          <g id="viewport-group">
+            <rect id="grid-rect" x="-2000" y="-2000" width="4000" height="4000" fill="url(#major-grid)" />
+            <g id="axes-group"></g>
+            <g id="section-group"></g>
+            <g id="overlay-group"></g>
+            <g id="dims-group"></g>
+          </g>
+        </svg>
+
+        <div class="canvas-watermark" id="canvas-watermark">
+          <strong>C-Section CAD</strong> &bull; Drag to pan, scroll to zoom
+        </div>
+
+        <div class="floating-summary">
+          <div class="floating-summary-hdr">
+            <span>Gross Section Properties</span>
+            <span id="fs-badge" style="color:var(--copper)">Preview</span>
+          </div>
+          <div class="floating-summary-body">
+            <div class="fs-row"><span class="fs-k">Dimensions</span><span class="fs-v" id="fs-dims">—</span></div>
+            <div class="fs-row"><span class="fs-k">Gross Area, Ag</span><span class="fs-v" id="fs-ag">—</span></div>
+            <div class="fs-row"><span class="fs-k">Centroid (cx, cy)</span><span class="fs-v" id="fs-cent">—</span>
+            </div>
+            <div class="fs-row"><span class="fs-k">Major Inertia, Ixx</span><span class="fs-v" id="fs-ixx">—</span>
+            </div>
+            <div class="fs-row"><span class="fs-k">Minor Inertia, Iyy</span><span class="fs-v" id="fs-iyy">—</span>
+            </div>
+            <div class="fs-row"><span class="fs-k">Torsion Const, It</span><span class="fs-v" id="fs-it">—</span></div>
+            <div class="fs-row"><span class="fs-k">Warping Const, Iw</span><span class="fs-v" id="fs-iw">—</span></div>
+            <div class="fs-row"><span class="fs-k">Shear Center, Xs</span><span class="fs-v" id="fs-xs">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT INSPECTOR -->
+      <aside class="inspector">
+        <div class="insp-header">
+          <div class="insp-title" id="insp-title">C175x65x18</div>
+          <div class="insp-sub">Cold-Formed Lipped Channel</div>
+        </div>
+
+        <div class="insp-tabs">
+          <button type="button" class="insp-tab active" data-itab="itab-dims"
+            onclick="switchInspTab(this)">Dimensions</button>
+          <button type="button" class="insp-tab" data-itab="itab-mat" onclick="switchInspTab(this)">Material</button>
+          <button type="button" class="insp-tab" data-itab="itab-loads" onclick="switchInspTab(this)">Loads</button>
+        </div>
+
+        <form id="analysis-form" autocomplete="off" class="insp-scroll">
+          <div class="error-banner" id="error-box"></div>
+
+          <div class="insp-panel active" id="itab-dims">
+            <div class="field-group">
+              <label for="inp-name">Section Name</label>
+              <div class="input-wrap"><input type="text" id="inp-name" class="text-val" value="C175x65x18" /></div>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="inp-h">Height, h</label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-h" value="174.94" required /><span
+                    class="unit-tag">mm</span></div>
+              </div>
+              <div class="field-group">
+                <label for="inp-b">Flange Width, b</label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-b" value="64.79" required /><span
+                    class="unit-tag">mm</span></div>
+              </div>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="inp-lip">Lip Depth, c</label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-lip" value="17.965" min="0"
+                    required /><span class="unit-tag">mm</span></div>
+              </div>
+              <div class="field-group">
+                <label for="inp-t">Thickness, t</label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-t" value="1.52" required /><span
+                    class="unit-tag">mm</span></div>
+              </div>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="inp-ri">Inner Radius, r<sub>i</sub></label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-ri" value="4.2" min="0" /><span
+                    class="unit-tag">mm</span></div>
+              </div>
+              <div class="field-group">
+                <label for="inp-L">Member Length, L</label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-L" value="1000.2" required /><span
+                    class="unit-tag">mm</span></div>
+              </div>
+            </div>
+            <div class="info-note" id="flat-width-note">Flat widths update live as you edit dimensions.</div>
+          </div>
+
+          <div class="insp-panel" id="itab-mat">
+            <div class="field-group">
+              <label for="mat-preset">Steel Grade Preset</label>
+              <div class="input-wrap">
+                <select id="mat-preset" onchange="applyMaterialPreset(this.value)">
+                  <option value="custom">Benchmark / Custom Steel</option>
+                  <option value="s350">Cold-Formed S350 (Fy=350, Fu=420)</option>
+                  <option value="s450">Cold-Formed S450 (Fy=450, Fu=510)</option>
+                  <option value="s275">Structural Steel S275 (Fy=275, Fu=410)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="inp-E">Young's Modulus, E</label>
+              <div class="input-wrap"><input type="number" step="any" id="inp-E" value="195706" required /><span
+                  class="unit-tag">MPa</span></div>
+            </div>
+            <div class="field-group">
+              <label for="inp-nu">Poisson's Ratio, ν</label>
+              <div class="input-wrap"><input type="number" step="any" id="inp-nu" value="0.3" required /></div>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="inp-Fy">Yield Strength, F<sub>y</sub></label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-Fy" value="447.8" required /><span
+                    class="unit-tag">MPa</span></div>
+              </div>
+              <div class="field-group">
+                <label for="inp-Fu">Ultimate, F<sub>u</sub></label>
+                <div class="input-wrap"><input type="number" step="any" id="inp-Fu" value="525.4" required /><span
+                    class="unit-tag">MPa</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="insp-panel" id="itab-loads">
+            <div class="field-group">
+              <label for="inp-P">Axial Load, P</label>
+              <div class="input-wrap"><input type="number" step="any" id="inp-P" value="1" /><span
+                  class="unit-tag">N</span></div>
+            </div>
+            <div class="field-group">
+              <label for="inp-Mx">Major-Axis Moment, M<sub>x</sub></label>
+              <div class="input-wrap"><input type="number" step="any" id="inp-Mx" value="0" /><span
+                  class="unit-tag">N·mm</span></div>
+            </div>
+            <div class="field-group">
+              <label for="inp-My">Minor-Axis Moment, M<sub>y</sub></label>
+              <div class="input-wrap"><input type="number" step="any" id="inp-My" value="0" /><span
+                  class="unit-tag">N·mm</span></div>
+            </div>
+            <div class="info-note">Use <strong>P = 1 N, Mx = 0, My = 0</strong> for pure axial Eurocode checks.</div>
+          </div>
+        </form>
+
+        <div class="insp-footer">
+          <button type="button" class="btn-calc" id="btn-analyze" onclick="triggerCalculate()">
+            <span id="btn-text">▶ Calculate Section Properties</span>
           </button>
-          <button type="button" class="tpl-btn" id="tpl-plain" onclick="applyTemplate('plain')">
-            <span class="tpl-icon">[</span> Plain Unlipped Channel
-          </button>
-          <button type="button" class="tpl-btn" id="tpl-bench" onclick="applyTemplate('benchmark')">
-            <span class="tpl-icon">★</span> Benchmark C175×65×18
-          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- SINGLE SECTION FULL RESULTS -->
+    <section id="results-area">
+      <div class="res-header">
+        <h2>📊 Full Engineering Results — <span id="result-name"></span></h2>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+          <button class="top-btn" onclick="downloadXlsx()">📥 Download .xlsx Report</button>
+          <button class="top-btn" onclick="downloadPdf()">📄 Download PDF Report</button>
+          <button class="top-btn" onclick="downloadImg('summary')">🖼 Summary PNG</button>
+          <button class="top-btn" onclick="downloadImg('iterations')">🖼 Iterations PNG</button>
         </div>
       </div>
 
-      <div class="side-section" style="flex:1; min-height:220px;">
-        <div class="side-header">
-          <span>📚 Input Database</span>
-          <span id="db-count" style="font-size:.7rem; color:var(--text-dim)">Loading…</span>
+      <div class="summary-cards" id="summary-cards"></div>
+
+      <div class="res-card">
+        <div class="res-tabs">
+          <button class="res-tab-btn active" data-rtab="rtab-props" onclick="switchResTab(this)">All Properties (Excel
+            Match)</button>
+          <button class="res-tab-btn" data-rtab="rtab-buckling" onclick="switchResTab(this)">Buckling Mode
+            Dimensions</button>
+          <button class="res-tab-btn" data-rtab="rtab-diagrams" onclick="switchResTab(this)">Cad Diagrams</button>
         </div>
-        <div class="side-body">
-          <select id="preset-select" class="preset-select-hidden" title="Load Preset from data/input.xlsx">
-            <option value="">— Select from data/input.xlsx —</option>
-          </select>
-          <input type="text" id="db-search" class="db-search" placeholder="Filter sections (e.g. 150x75)…" />
-          <div class="db-list" id="db-list"></div>
+        <div class="res-tab-panel active" id="rtab-props">
+          <input type="text" id="prop-filter" class="prop-filter"
+            placeholder="Filter properties (e.g. Aeff, NbRd, Ix, Ceff)…" oninput="filterProps(this.value)" />
+          <div class="prop-grid" id="prop-tables"></div>
         </div>
-      </div>
-    </aside>
-
-    <!-- CENTER CAD CANVAS -->
-    <section class="canvas-pane">
-      <div class="canvas-tools-left">
-        <button type="button" class="tool-circle" id="btn-grid" title="Toggle Grid" onclick="toggleGrid()">#</button>
-        <button type="button" class="tool-circle" id="btn-dims" title="Toggle Dimensions" onclick="toggleDims()">📏</button>
-        <button type="button" class="tool-circle secondary" title="Reset View" onclick="resetZoom()">⌖</button>
-      </div>
-
-      <div class="canvas-tools-right">
-        <button type="button" class="tool-circle" title="Zoom In" onclick="zoomBy(1.2)">+</button>
-        <button type="button" class="tool-circle" title="Zoom Out" onclick="zoomBy(0.83)">−</button>
-        <button type="button" class="tool-circle secondary" title="Download SVG Snapshot" onclick="downloadSvgSnapshot()">📷</button>
-      </div>
-
-      <svg id="cad-svg" viewBox="-120 -60 400 320" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="minor-grid" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#eef2f6" stroke-width="0.6" />
-          </pattern>
-          <pattern id="major-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-            <rect width="50" height="50" fill="url(#minor-grid)" />
-            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#dbe2ea" stroke-width="1" />
-          </pattern>
-        </defs>
-        <g id="viewport-group">
-          <rect id="grid-rect" x="-2000" y="-2000" width="4000" height="4000" fill="url(#major-grid)" />
-          <g id="axes-group"></g>
-          <g id="section-group"></g>
-          <g id="overlay-group"></g>
-          <g id="dims-group"></g>
-        </g>
-      </svg>
-
-      <div class="canvas-watermark" id="canvas-watermark">
-        <strong>C-Section CAD</strong> &bull; Drag to pan, scroll to zoom
-      </div>
-
-      <div class="floating-summary">
-        <div class="floating-summary-hdr">
-          <span>Gross Section Properties</span>
-          <span id="fs-badge" style="color:var(--copper)">Preview</span>
+        <div class="res-tab-panel" id="rtab-buckling">
+          <div class="mode-cards" id="mode-cards"></div>
         </div>
-        <div class="floating-summary-body">
-          <div class="fs-row"><span class="fs-k">Dimensions</span><span class="fs-v" id="fs-dims">—</span></div>
-          <div class="fs-row"><span class="fs-k">Gross Area, Ag</span><span class="fs-v" id="fs-ag">—</span></div>
-          <div class="fs-row"><span class="fs-k">Centroid (cx, cy)</span><span class="fs-v" id="fs-cent">—</span></div>
-          <div class="fs-row"><span class="fs-k">Major Inertia, Ixx</span><span class="fs-v" id="fs-ixx">—</span></div>
-          <div class="fs-row"><span class="fs-k">Minor Inertia, Iyy</span><span class="fs-v" id="fs-iyy">—</span></div>
-          <div class="fs-row"><span class="fs-k">Torsion Const, It</span><span class="fs-v" id="fs-it">—</span></div>
-          <div class="fs-row"><span class="fs-k">Warping Const, Iw</span><span class="fs-v" id="fs-iw">—</span></div>
-          <div class="fs-row"><span class="fs-k">Shear Center, Xs</span><span class="fs-v" id="fs-xs">—</span></div>
+        <div class="res-tab-panel" id="rtab-diagrams">
+          <h3 style="margin-bottom:.65rem; color:var(--teal-dark)">3-Stage Summary Diagram (Gross → Local →
+            Distortional)</h3>
+          <div class="diagram-container"><img id="img-summary" src="" alt="Summary diagram" /></div>
+          <h3 style="margin:1.5rem 0 .65rem; color:var(--teal-dark)">5-Panel Buckling Iteration Diagram</h3>
+          <div class="diagram-container"><img id="img-iterations" src="" alt="Iteration diagram" /></div>
         </div>
       </div>
     </section>
+  </div>
 
-    <!-- RIGHT INSPECTOR -->
-    <aside class="inspector">
-      <div class="insp-header">
-        <div class="insp-title" id="insp-title">C175x65x18</div>
-        <div class="insp-sub">Cold-Formed Lipped Channel</div>
-      </div>
-
-      <div class="insp-tabs">
-        <button type="button" class="insp-tab active" data-itab="itab-dims" onclick="switchInspTab(this)">Dimensions</button>
-        <button type="button" class="insp-tab" data-itab="itab-mat" onclick="switchInspTab(this)">Material</button>
-        <button type="button" class="insp-tab" data-itab="itab-loads" onclick="switchInspTab(this)">Loads</button>
-      </div>
-
-      <form id="analysis-form" autocomplete="off" class="insp-scroll">
-        <div class="error-banner" id="error-box"></div>
-
-        <div class="insp-panel active" id="itab-dims">
-          <div class="field-group">
-            <label for="inp-name">Section Name</label>
-            <div class="input-wrap"><input type="text" id="inp-name" class="text-val" value="C175x65x18" /></div>
-          </div>
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="inp-h">Height, h</label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-h" value="174.94" required /><span class="unit-tag">mm</span></div>
-            </div>
-            <div class="field-group">
-              <label for="inp-b">Flange Width, b</label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-b" value="64.79" required /><span class="unit-tag">mm</span></div>
-            </div>
-          </div>
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="inp-lip">Lip Depth, c</label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-lip" value="17.965" min="0" required /><span class="unit-tag">mm</span></div>
-            </div>
-            <div class="field-group">
-              <label for="inp-t">Thickness, t</label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-t" value="1.52" required /><span class="unit-tag">mm</span></div>
-            </div>
-          </div>
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="inp-ri">Inner Radius, r<sub>i</sub></label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-ri" value="4.2" min="0" /><span class="unit-tag">mm</span></div>
-            </div>
-            <div class="field-group">
-              <label for="inp-L">Member Length, L</label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-L" value="1000.2" required /><span class="unit-tag">mm</span></div>
-            </div>
-          </div>
-          <div class="info-note" id="flat-width-note">Flat widths update live as you edit dimensions.</div>
-        </div>
-
-        <div class="insp-panel" id="itab-mat">
-          <div class="field-group">
-            <label for="mat-preset">Steel Grade Preset</label>
-            <div class="input-wrap">
-              <select id="mat-preset" onchange="applyMaterialPreset(this.value)">
-                <option value="custom">Benchmark / Custom Steel</option>
-                <option value="s350">Cold-Formed S350 (Fy=350, Fu=420)</option>
-                <option value="s450">Cold-Formed S450 (Fy=450, Fu=510)</option>
-                <option value="s275">Structural Steel S275 (Fy=275, Fu=410)</option>
-              </select>
-            </div>
-          </div>
-          <div class="field-group">
-            <label for="inp-E">Young's Modulus, E</label>
-            <div class="input-wrap"><input type="number" step="any" id="inp-E" value="195706" required /><span class="unit-tag">MPa</span></div>
-          </div>
-          <div class="field-group">
-            <label for="inp-nu">Poisson's Ratio, ν</label>
-            <div class="input-wrap"><input type="number" step="any" id="inp-nu" value="0.3" required /></div>
-          </div>
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="inp-Fy">Yield Strength, F<sub>y</sub></label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-Fy" value="447.8" required /><span class="unit-tag">MPa</span></div>
-            </div>
-            <div class="field-group">
-              <label for="inp-Fu">Ultimate, F<sub>u</sub></label>
-              <div class="input-wrap"><input type="number" step="any" id="inp-Fu" value="525.4" required /><span class="unit-tag">MPa</span></div>
-            </div>
+  <!-- ==================== VIEW 2: BATCH EXCEL PIPELINE ==================== -->
+  <div class="view-section" id="view-batch">
+    <div class="batch-container">
+      <div class="batch-hero">
+        <div>
+          <h2>📑 Batch Excel Input &amp; Output Pipeline</h2>
+          <p>Upload an <code>.xlsx</code> workbook with all C-section properties in the exact required column order. The
+            full Eurocode 3 pipeline will analyze every section and generate a downloadable multi-section Excel report.
+          </p>
+          <div class="col-pills">
+            <span class="col-pill">1. Section</span>
+            <span class="col-pill">2. Height</span>
+            <span class="col-pill">3. Width</span>
+            <span class="col-pill">4. Thickness</span>
+            <span class="col-pill">5. Lip</span>
+            <span class="col-pill">6. Radius</span>
+            <span class="col-pill">7. Length</span>
+            <span class="col-pill">8. P</span>
+            <span class="col-pill">9. Mx</span>
+            <span class="col-pill">10. My</span>
+            <span class="col-pill">11. Fy</span>
+            <span class="col-pill">12. E</span>
+            <span class="col-pill">13. nu</span>
+            <span class="col-pill">14. Fu</span>
           </div>
         </div>
-
-        <div class="insp-panel" id="itab-loads">
-          <div class="field-group">
-            <label for="inp-P">Axial Load, P</label>
-            <div class="input-wrap"><input type="number" step="any" id="inp-P" value="1" /><span class="unit-tag">N</span></div>
-          </div>
-          <div class="field-group">
-            <label for="inp-Mx">Major-Axis Moment, M<sub>x</sub></label>
-            <div class="input-wrap"><input type="number" step="any" id="inp-Mx" value="0" /><span class="unit-tag">N·mm</span></div>
-          </div>
-          <div class="field-group">
-            <label for="inp-My">Minor-Axis Moment, M<sub>y</sub></label>
-            <div class="input-wrap"><input type="number" step="any" id="inp-My" value="0" /><span class="unit-tag">N·mm</span></div>
-          </div>
-          <div class="info-note">Use <strong>P = 1 N, Mx = 0, My = 0</strong> for pure axial Eurocode checks.</div>
-        </div>
-      </form>
-
-      <div class="insp-footer">
-        <button type="button" class="btn-calc" id="btn-analyze" onclick="triggerCalculate()">
-          <span id="btn-text">▶ Calculate Section Properties</span>
-        </button>
-      </div>
-    </aside>
-  </main>
-
-  <!-- SINGLE SECTION FULL RESULTS -->
-  <section id="results-area">
-    <div class="res-header">
-      <h2>📊 Full Engineering Results — <span id="result-name"></span></h2>
-      <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
-        <button class="top-btn" onclick="downloadXlsx()">📥 Download .xlsx Report</button>
-        <button class="top-btn" onclick="downloadPdf()">📄 Download PDF Report</button>
-        <button class="top-btn" onclick="downloadImg('summary')">🖼 Summary PNG</button>
-        <button class="top-btn" onclick="downloadImg('iterations')">🖼 Iterations PNG</button>
-      </div>
-    </div>
-
-    <div class="summary-cards" id="summary-cards"></div>
-
-    <div class="res-card">
-      <div class="res-tabs">
-        <button class="res-tab-btn active" data-rtab="rtab-props" onclick="switchResTab(this)">All Properties (Excel Match)</button>
-        <button class="res-tab-btn" data-rtab="rtab-buckling" onclick="switchResTab(this)">Buckling Mode Dimensions</button>
-        <button class="res-tab-btn" data-rtab="rtab-diagrams" onclick="switchResTab(this)">CAD Buckling Diagrams</button>
-      </div>
-      <div class="res-tab-panel active" id="rtab-props">
-        <input type="text" id="prop-filter" class="prop-filter" placeholder="Filter properties (e.g. Aeff, NbRd, Ix, Ceff)…" oninput="filterProps(this.value)" />
-        <div class="prop-grid" id="prop-tables"></div>
-      </div>
-      <div class="res-tab-panel" id="rtab-buckling">
-        <div class="mode-cards" id="mode-cards"></div>
-      </div>
-      <div class="res-tab-panel" id="rtab-diagrams">
-        <h3 style="margin-bottom:.65rem; color:var(--teal-dark)">3-Stage Summary Diagram (Gross → Local → Distortional)</h3>
-        <div class="diagram-container"><img id="img-summary" src="" alt="Summary diagram" /></div>
-        <h3 style="margin:1.5rem 0 .65rem; color:var(--teal-dark)">5-Panel Buckling Iteration Diagram</h3>
-        <div class="diagram-container"><img id="img-iterations" src="" alt="Iteration diagram" /></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- ==================== VIEW 2: BATCH EXCEL PIPELINE ==================== -->
-<div class="view-section" id="view-batch">
-  <div class="batch-container">
-    <div class="batch-hero">
-      <div>
-        <h2>📑 Batch Excel Input &amp; Output Pipeline</h2>
-        <p>Upload an <code>.xlsx</code> workbook with all C-section properties in the exact required column order. The full Eurocode 3 pipeline will analyze every section and generate a downloadable multi-section Excel report.</p>
-        <div class="col-pills">
-          <span class="col-pill">1. Section</span>
-          <span class="col-pill">2. Height</span>
-          <span class="col-pill">3. Width</span>
-          <span class="col-pill">4. Thickness</span>
-          <span class="col-pill">5. Lip</span>
-          <span class="col-pill">6. Radius</span>
-          <span class="col-pill">7. Length</span>
-          <span class="col-pill">8. P</span>
-          <span class="col-pill">9. Mx</span>
-          <span class="col-pill">10. My</span>
-          <span class="col-pill">11. Fy</span>
-          <span class="col-pill">12. E</span>
-          <span class="col-pill">13. nu</span>
-          <span class="col-pill">14. Fu</span>
+        <div>
+          <button type="button" class="top-btn copper" onclick="downloadTemplateXlsx()">⬇ Download Input Template
+            (.xlsx)</button>
         </div>
       </div>
-      <div>
-        <button type="button" class="top-btn copper" onclick="downloadTemplateXlsx()">⬇ Download Input Template (.xlsx)</button>
+
+      <div class="dropzone" id="excel-dropzone" onclick="el('batch-file-input').click()">
+        <input type="file" id="batch-file-input" accept=".xlsx,.xls" style="display:none" />
+        <h3 id="dropzone-title">📂 Drop your input <code>.xlsx</code> file here, or click to browse</h3>
+        <p id="dropzone-sub">Columns must follow the order above (Units: mm, N, MPa)</p>
       </div>
-    </div>
 
-    <div class="dropzone" id="excel-dropzone" onclick="el('batch-file-input').click()">
-      <input type="file" id="batch-file-input" accept=".xlsx,.xls" style="display:none" />
-      <h3 id="dropzone-title">📂 Drop your input <code>.xlsx</code> file here, or click to browse</h3>
-      <p id="dropzone-sub">Columns must follow the order above (Units: mm, N, MPa)</p>
-    </div>
+      <div class="error-banner" id="batch-error" style="margin-bottom:1rem; background:#fef2f2; color:#991b1b;"></div>
 
-    <div class="error-banner" id="batch-error" style="margin-bottom:1rem; background:#fef2f2; color:#991b1b;"></div>
+      <div class="batch-actions">
+        <button type="button" class="top-btn copper" id="btn-run-batch" onclick="runBatchUpload()" disabled>▶ Run Batch
+          Analysis</button>
+        <button type="button" class="top-btn primary" id="btn-dl-batch" onclick="downloadBatchXlsx()"
+          style="display:none">📥 Download Output Excel (.xlsx)</button>
+      </div>
 
-    <div class="batch-actions">
-      <button type="button" class="top-btn copper" id="btn-run-batch" onclick="runBatchUpload()" disabled>▶ Run Batch Analysis</button>
-      <button type="button" class="top-btn primary" id="btn-dl-batch" onclick="downloadBatchXlsx()" style="display:none">📥 Download Output Excel (.xlsx)</button>
-    </div>
-
-    <div id="batch-results-wrap" style="display:none">
-      <div class="summary-cards" id="batch-summary-cards"></div>
-      <div class="batch-table-wrap">
-        <table class="batch-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Section</th>
-              <th>Status</th>
-              <th>Ag (mm²)</th>
-              <th>Aeff (mm²)</th>
-              <th>Nb,Rd (kN)</th>
-              <th>Ned (kN)</th>
-              <th>Distortional / Notes</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="batch-tbody"></tbody>
-        </table>
+      <div id="batch-results-wrap" style="display:none">
+        <div class="summary-cards" id="batch-summary-cards"></div>
+        <div class="batch-table-wrap">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Section</th>
+                <th>Status</th>
+                <th>Ag (mm²)</th>
+                <th>Aeff (mm²)</th>
+                <th>Nb,Rd (kN)</th>
+                <th>Ned (kN)</th>
+                <th>Distortional / Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<script>
-// ==================== STATE ====================
-const state = {
-  presets: [],
-  lastData: null,
-  analysisId: null,
-  batchId: null,
-  batchRows: [],
-  batchFile: null,
-  stage: 'gross',
-  showGrid: true,
-  showDims: true,
-  zoom: 1,
-  panX: 0,
-  panY: 0,
-  dragging: false,
-  dragStart: { x: 0, y: 0 },
-};
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      presets: [],
+      lastData: null,
+      analysisId: null,
+      batchId: null,
+      batchRows: [],
+      batchFile: null,
+      stage: 'gross',
+      showGrid: true,
+      showDims: true,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      dragging: false,
+      dragStart: { x: 0, y: 0 },
+    };
 
-const el = id => document.getElementById(id);
+    const el = id => document.getElementById(id);
 
-function switchWorkspace(mode) {
-  el('mode-single-btn').classList.toggle('active', mode === 'single');
-  el('mode-batch-btn').classList.toggle('active', mode === 'batch');
-  el('view-single').classList.toggle('active', mode === 'single');
-  el('view-batch').classList.toggle('active', mode === 'batch');
-  const singleOnly = ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter', 'top-calc'];
-  singleOnly.forEach(id => { el(id).style.display = mode === 'single' ? 'inline-flex' : 'none'; });
-  if (mode === 'batch') el('top-jump-results').style.display = 'none';
-  else if (state.lastData) el('top-jump-results').style.display = 'inline-flex';
-}
+    function switchWorkspace(mode) {
+      el('mode-single-btn').classList.toggle('active', mode === 'single');
+      el('mode-batch-btn').classList.toggle('active', mode === 'batch');
+      el('view-single').classList.toggle('active', mode === 'single');
+      el('view-batch').classList.toggle('active', mode === 'batch');
+      const singleOnly = ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter', 'top-calc'];
+      singleOnly.forEach(id => { el(id).style.display = mode === 'single' ? 'inline-flex' : 'none'; });
+      if (mode === 'batch') el('top-jump-results').style.display = 'none';
+      else if (state.lastData) el('top-jump-results').style.display = 'inline-flex';
+    }
 
-function readInputs() {
-  return {
-    name: el('inp-name').value || 'Custom_Section',
-    h:    parseFloat(el('inp-h').value)   || 0,
-    b:    parseFloat(el('inp-b').value)   || 0,
-    lip:  parseFloat(el('inp-lip').value) || 0,
-    t:    parseFloat(el('inp-t').value)   || 0,
-    r_i:  parseFloat(el('inp-ri').value)  || 0,
-    L:    parseFloat(el('inp-L').value)   || 0,
-    P:    parseFloat(el('inp-P').value)   || 0,
-    Mx:   parseFloat(el('inp-Mx').value)  || 0,
-    My:   parseFloat(el('inp-My').value)  || 0,
-    Fy:   parseFloat(el('inp-Fy').value)  || 0,
-    E:    parseFloat(el('inp-E').value)   || 0,
-    nu:   parseFloat(el('inp-nu').value)  || 0,
-    Fu:   parseFloat(el('inp-Fu').value)  || 0,
-  };
-}
+    function readInputs() {
+      return {
+        name: el('inp-name').value || 'Custom_Section',
+        h: parseFloat(el('inp-h').value) || 0,
+        b: parseFloat(el('inp-b').value) || 0,
+        lip: parseFloat(el('inp-lip').value) || 0,
+        t: parseFloat(el('inp-t').value) || 0,
+        r_i: parseFloat(el('inp-ri').value) || 0,
+        L: parseFloat(el('inp-L').value) || 0,
+        P: parseFloat(el('inp-P').value) || 0,
+        Mx: parseFloat(el('inp-Mx').value) || 0,
+        My: parseFloat(el('inp-My').value) || 0,
+        Fy: parseFloat(el('inp-Fy').value) || 0,
+        E: parseFloat(el('inp-E').value) || 0,
+        nu: parseFloat(el('inp-nu').value) || 0,
+        Fu: parseFloat(el('inp-Fu').value) || 0,
+      };
+    }
 
-// ==================== LIVE SVG CAD RENDERER ====================
-function buildCPath(h, b, lip, t, r_i) {
-  if (h <= t || b <= t || t <= 0) return '';
-  const rIn = Math.max(0, Math.min(r_i, (h - 2 * t) / 2, b - t));
-  const rOut = rIn > 0 ? rIn + t : 0;
+    // ==================== LIVE SVG CAD RENDERER ====================
+    function buildCPath(h, b, lip, t, r_i) {
+      if (h <= t || b <= t || t <= 0) return '';
+      const rIn = Math.max(0, Math.min(r_i, (h - 2 * t) / 2, b - t));
+      const rOut = rIn > 0 ? rIn + t : 0;
 
-  if (lip <= 0) {
-    return `M 0 0 L ${b} 0 L ${b} ${t} L ${t} ${t} L ${t} ${h - t} L ${b} ${h - t} L ${b} ${h} L 0 ${h} Z`;
-  }
+      if (lip <= 0) {
+        return `M 0 0 L ${b} 0 L ${b} ${t} L ${t} ${t} L ${t} ${h - t} L ${b} ${h - t} L ${b} ${h} L 0 ${h} Z`;
+      }
 
-  const c = Math.min(lip, h / 2 - 0.5);
-  const ro = Math.min(rOut, b / 2 - 0.1, c - 0.1);
-  const ri = Math.max(0, ro - t);
+      const c = Math.min(lip, h / 2 - 0.5);
+      const ro = Math.min(rOut, b / 2 - 0.1, c - 0.1);
+      const ri = Math.max(0, ro - t);
 
-  if (ro <= 0.05) {
-    return `M 0 0 L ${b} 0 L ${b} ${c} L ${b - t} ${c} L ${b - t} ${t} L ${t} ${t} L ${t} ${h - t} L ${b - t} ${h - t} L ${b - t} ${h - c} L ${b} ${h - c} L ${b} ${h} L 0 ${h} Z`;
-  }
+      if (ro <= 0.05) {
+        return `M 0 0 L ${b} 0 L ${b} ${c} L ${b - t} ${c} L ${b - t} ${t} L ${t} ${t} L ${t} ${h - t} L ${b - t} ${h - t} L ${b - t} ${h - c} L ${b} ${h - c} L ${b} ${h} L 0 ${h} Z`;
+      }
 
-  return [
-    `M ${ro} 0 L ${b - ro} 0 A ${ro} ${ro} 0 0 1 ${b} ${ro}`,
-    `L ${b} ${c} L ${b - t} ${c} L ${b - t} ${t + ri}`,
-    `A ${ri} ${ri} 0 0 0 ${b - t - ri} ${t} L ${t + ri} ${t}`,
-    `A ${ri} ${ri} 0 0 0 ${t} ${t + ri} L ${t} ${h - t - ri}`,
-    `A ${ri} ${ri} 0 0 0 ${t + ri} ${h - t} L ${b - t - ri} ${h - t}`,
-    `A ${ri} ${ri} 0 0 0 ${b - t} ${h - t - ri} L ${b - t} ${h - c}`,
-    `L ${b} ${h - c} L ${b} ${h - ro} A ${ro} ${ro} 0 0 1 ${b - ro} ${h}`,
-    `L ${ro} ${h} A ${ro} ${ro} 0 0 1 0 ${h - ro} L 0 ${ro} A ${ro} ${ro} 0 0 1 ${ro} 0 Z`
-  ].join(' ');
-}
+      return [
+        `M ${ro} 0 L ${b - ro} 0 A ${ro} ${ro} 0 0 1 ${b} ${ro}`,
+        `L ${b} ${c} L ${b - t} ${c} L ${b - t} ${t + ri}`,
+        `A ${ri} ${ri} 0 0 0 ${b - t - ri} ${t} L ${t + ri} ${t}`,
+        `A ${ri} ${ri} 0 0 0 ${t} ${t + ri} L ${t} ${h - t - ri}`,
+        `A ${ri} ${ri} 0 0 0 ${t + ri} ${h - t} L ${b - t - ri} ${h - t}`,
+        `A ${ri} ${ri} 0 0 0 ${b - t} ${h - t - ri} L ${b - t} ${h - c}`,
+        `L ${b} ${h - c} L ${b} ${h - ro} A ${ro} ${ro} 0 0 1 ${b - ro} ${h}`,
+        `L ${ro} ${h} A ${ro} ${ro} 0 0 1 0 ${h - ro} L 0 ${ro} A ${ro} ${ro} 0 0 1 ${ro} 0 Z`
+      ].join(' ');
+    }
 
-function drawCad() {
-  const inp = readInputs();
-  const { h, b, lip, t, r_i, name } = inp;
-  el('insp-title').textContent = name;
-  el('fs-dims').textContent = `${h}×${b}×${lip}×${t}`;
+    function drawCad() {
+      const inp = readInputs();
+      const { h, b, lip, t, r_i, name } = inp;
+      el('insp-title').textContent = name;
+      el('fs-dims').textContent = `${h}×${b}×${lip}×${t}`;
 
-  const bw = Math.max(0, h - 2 * r_i - t);
-  const bf = Math.max(0, b - 2 * r_i - t);
-  const bl = lip > 0 ? Math.max(0, lip - r_i * (1 - 0.707107) - t / 2) : 0;
-  el('flat-width-note').innerHTML =
-    `Flat widths: <strong>b<sub>w</sub>=${bw.toFixed(2)}</strong>, <strong>b<sub>f</sub>=${bf.toFixed(2)}</strong>, <strong>b<sub>l</sub>=${bl.toFixed(2)}</strong> mm`;
+      const bw = Math.max(0, h - 2 * r_i - t);
+      const bf = Math.max(0, b - 2 * r_i - t);
+      const bl = lip > 0 ? Math.max(0, lip - r_i * (1 - 0.707107) - t / 2) : 0;
+      el('flat-width-note').innerHTML =
+        `Flat widths: <strong>b<sub>w</sub>=${bw.toFixed(2)}</strong>, <strong>b<sub>f</sub>=${bf.toFixed(2)}</strong>, <strong>b<sub>l</sub>=${bl.toFixed(2)}</strong> mm`;
 
-  if (h <= t || b <= t || t <= 0) return;
+      if (h <= t || b <= t || t <= 0) return;
 
-  const pad = Math.max(h, b) * 0.48;
-  const vbW = (b + pad * 2.2) / state.zoom;
-  const vbH = (h + pad * 1.8) / state.zoom;
-  const vbX = b / 2 - vbW / 2 - state.panX;
-  const vbY = h / 2 - vbH / 2 - state.panY;
-  el('cad-svg').setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+      const pad = Math.max(h, b) * 0.48;
+      const vbW = (b + pad * 2.2) / state.zoom;
+      const vbH = (h + pad * 1.8) / state.zoom;
+      const vbX = b / 2 - vbW / 2 - state.panX;
+      const vbY = h / 2 - vbH / 2 - state.panY;
+      el('cad-svg').setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
 
-  el('axes-group').innerHTML = `
-    <line x1="-1500" y1="${h}" x2="1500" y2="${h}" stroke="#9ca3af" stroke-width="${0.9 / state.zoom}" stroke-dasharray="${4/state.zoom} ${3/state.zoom}" />
-    <line x1="0" y1="-1500" x2="0" y2="1500" stroke="#9ca3af" stroke-width="${0.9 / state.zoom}" stroke-dasharray="${4/state.zoom} ${3/state.zoom}" />
+      el('axes-group').innerHTML = `
+    <line x1="-1500" y1="${h}" x2="1500" y2="${h}" stroke="#9ca3af" stroke-width="${0.9 / state.zoom}" stroke-dasharray="${4 / state.zoom} ${3 / state.zoom}" />
+    <line x1="0" y1="-1500" x2="0" y2="1500" stroke="#9ca3af" stroke-width="${0.9 / state.zoom}" stroke-dasharray="${4 / state.zoom} ${3 / state.zoom}" />
   `;
 
-  const d = buildCPath(h, b, lip, t, r_i);
-  el('section-group').innerHTML = `
+      const d = buildCPath(h, b, lip, t, r_i);
+      el('section-group').innerHTML = `
     <path d="${d}" fill="rgba(13, 148, 136, 0.22)" stroke="#0f766e" stroke-width="${Math.max(0.7, 1.5 / state.zoom)}" stroke-linejoin="round" />
   `;
 
-  const ov = el('overlay-group');
-  ov.innerHTML = '';
-  if (state.lastData && state.lastData.buckling_modes && state.lastData.buckling_modes.gross) {
-    const g = state.lastData.buckling_modes.gross;
-    const cx = Number(g.cx || 0);
-    const cy = Number(g.cy || 0);
-    const sw = Math.max(0.7, 1.2 / state.zoom);
-    if (cx > 0) {
-      const rDot = Math.max(1.5, 3.0 / state.zoom);
-      ov.innerHTML += `
-        <circle cx="${cx}" cy="${h - cy}" r="${rDot}" fill="#d97706" stroke="#fff" stroke-width="${sw*0.6}" />
-        <text x="${cx + rDot*1.5}" y="${h - cy - rDot}" font-size="${Math.max(4, 8.5/state.zoom)}" fill="#b45309" font-weight="700" font-family="Consolas, monospace">CG (${cx.toFixed(2)}, ${cy.toFixed(2)})</text>
+      const ov = el('overlay-group');
+      ov.innerHTML = '';
+      if (state.lastData && state.lastData.buckling_modes && state.lastData.buckling_modes.gross) {
+        const g = state.lastData.buckling_modes.gross;
+        const cx = Number(g.cx || 0);
+        const cy = Number(g.cy || 0);
+        const sw = Math.max(0.7, 1.2 / state.zoom);
+        if (cx > 0) {
+          const rDot = Math.max(1.5, 3.0 / state.zoom);
+          ov.innerHTML += `
+        <circle cx="${cx}" cy="${h - cy}" r="${rDot}" fill="#d97706" stroke="#fff" stroke-width="${sw * 0.6}" />
+        <text x="${cx + rDot * 1.5}" y="${h - cy - rDot}" font-size="${Math.max(4, 8.5 / state.zoom)}" fill="#b45309" font-weight="700" font-family="Consolas, monospace">CG (${cx.toFixed(2)}, ${cy.toFixed(2)})</text>
       `;
-    }
-  }
+        }
+      }
 
-  const dims = el('dims-group');
-  if (!state.showDims) { dims.innerHTML = ''; return; }
+      const dims = el('dims-group');
+      if (!state.showDims) { dims.innerHTML = ''; return; }
 
-  const fs = Math.max(4.5, Math.min(12, Math.max(h, b) * 0.055));
-  const gap = Math.max(8, Math.max(h, b) * 0.11);
-  const sw = Math.max(0.5, 0.9 / state.zoom);
+      const fs = Math.max(4.5, Math.min(12, Math.max(h, b) * 0.055));
+      const gap = Math.max(8, Math.max(h, b) * 0.11);
+      const sw = Math.max(0.5, 0.9 / state.zoom);
 
-  function dimBadge(x, y, text) {
-    const wBox = text.length * fs * 0.62 + fs * 0.9;
-    const hBox = fs * 1.45;
-    return `
-      <rect x="${x - wBox/2}" y="${y - hBox/2}" width="${wBox}" height="${hBox}" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="${sw*0.7}" />
-      <text x="${x}" y="${y + fs*0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Consolas, monospace" fill="#78350f">${text}</text>
+      function dimBadge(x, y, text) {
+        const wBox = text.length * fs * 0.62 + fs * 0.9;
+        const hBox = fs * 1.45;
+        return `
+      <rect x="${x - wBox / 2}" y="${y - hBox / 2}" width="${wBox}" height="${hBox}" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="${sw * 0.7}" />
+      <text x="${x}" y="${y + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="Consolas, monospace" fill="#78350f">${text}</text>
     `;
-  }
+      }
 
-  let html = '';
-  const xL = -gap;
-  html += `<line x1="0" y1="0" x2="${xL - 3}" y2="0" stroke="#d97706" stroke-width="${sw}" />`;
-  html += `<line x1="0" y1="${h}" x2="${xL - 3}" y2="${h}" stroke="#d97706" stroke-width="${sw}" />`;
-  html += `<line x1="${xL}" y1="0" x2="${xL}" y2="${h}" stroke="#b45309" stroke-width="${sw*1.2}" />`;
-  html += dimBadge(xL - fs * 1.4, h / 2, `${h}`);
+      let html = '';
+      const xL = -gap;
+      html += `<line x1="0" y1="0" x2="${xL - 3}" y2="0" stroke="#d97706" stroke-width="${sw}" />`;
+      html += `<line x1="0" y1="${h}" x2="${xL - 3}" y2="${h}" stroke="#d97706" stroke-width="${sw}" />`;
+      html += `<line x1="${xL}" y1="0" x2="${xL}" y2="${h}" stroke="#b45309" stroke-width="${sw * 1.2}" />`;
+      html += dimBadge(xL - fs * 1.4, h / 2, `${h}`);
 
-  const yT = -gap;
-  html += `<line x1="0" y1="0" x2="0" y2="${yT - 3}" stroke="#d97706" stroke-width="${sw}" />`;
-  html += `<line x1="${b}" y1="0" x2="${b}" y2="${yT - 3}" stroke="#d97706" stroke-width="${sw}" />`;
-  html += `<line x1="0" y1="${yT}" x2="${b}" y2="${yT}" stroke="#b45309" stroke-width="${sw*1.2}" />`;
-  html += dimBadge(b / 2, yT - fs * 0.9, `${b}`);
+      const yT = -gap;
+      html += `<line x1="0" y1="0" x2="0" y2="${yT - 3}" stroke="#d97706" stroke-width="${sw}" />`;
+      html += `<line x1="${b}" y1="0" x2="${b}" y2="${yT - 3}" stroke="#d97706" stroke-width="${sw}" />`;
+      html += `<line x1="0" y1="${yT}" x2="${b}" y2="${yT}" stroke="#b45309" stroke-width="${sw * 1.2}" />`;
+      html += dimBadge(b / 2, yT - fs * 0.9, `${b}`);
 
-  if (lip > 0) {
-    const xR = b + gap * 0.85;
-    html += `<line x1="${b}" y1="0" x2="${xR + 3}" y2="0" stroke="#d97706" stroke-width="${sw}" />`;
-    html += `<line x1="${b}" y1="${lip}" x2="${xR + 3}" y2="${lip}" stroke="#d97706" stroke-width="${sw}" />`;
-    html += `<line x1="${xR}" y1="0" x2="${xR}" y2="${lip}" stroke="#b45309" stroke-width="${sw*1.2}" />`;
-    html += dimBadge(xR + fs * 1.5, lip / 2, `${lip}`);
-  }
+      if (lip > 0) {
+        const xR = b + gap * 0.85;
+        html += `<line x1="${b}" y1="0" x2="${xR + 3}" y2="0" stroke="#d97706" stroke-width="${sw}" />`;
+        html += `<line x1="${b}" y1="${lip}" x2="${xR + 3}" y2="${lip}" stroke="#d97706" stroke-width="${sw}" />`;
+        html += `<line x1="${xR}" y1="0" x2="${xR}" y2="${lip}" stroke="#b45309" stroke-width="${sw * 1.2}" />`;
+        html += dimBadge(xR + fs * 1.5, lip / 2, `${lip}`);
+      }
 
-  html += dimBadge(b / 2, h + gap * 0.75, `t=${t}  r=${r_i}`);
-  dims.innerHTML = html;
-}
-
-// ==================== ZOOM & PAN ====================
-function zoomBy(f) { state.zoom = Math.max(0.3, Math.min(8, state.zoom * f)); drawCad(); }
-function resetZoom() { state.zoom = 1; state.panX = 0; state.panY = 0; drawCad(); }
-function toggleGrid() {
-  state.showGrid = !state.showGrid;
-  el('grid-rect').style.display = state.showGrid ? 'block' : 'none';
-  el('btn-grid').classList.toggle('active', !state.showGrid);
-}
-function toggleDims() {
-  state.showDims = !state.showDims;
-  el('btn-dims').classList.toggle('active', !state.showDims);
-  drawCad();
-}
-
-const svgEl = el('cad-svg');
-svgEl.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
-svgEl.addEventListener('mousedown', e => { state.dragging = true; state.dragStart = { x: e.clientX, y: e.clientY }; });
-window.addEventListener('mousemove', e => {
-  if (!state.dragging) return;
-  const dx = e.clientX - state.dragStart.x;
-  const dy = e.clientY - state.dragStart.y;
-  state.dragStart = { x: e.clientX, y: e.clientY };
-  const scale = 0.45 / state.zoom;
-  state.panX += dx * scale;
-  state.panY += dy * scale;
-  drawCad();
-});
-window.addEventListener('mouseup', () => { state.dragging = false; });
-
-// ==================== TEMPLATES & PRESETS ====================
-function setInputs(p) {
-  el('inp-name').value = p.name;
-  el('inp-h').value    = p.h;
-  el('inp-b').value    = p.b;
-  el('inp-lip').value  = p.lip;
-  el('inp-t').value    = p.t;
-  el('inp-ri').value   = p.r_i;
-  el('inp-L').value    = p.L;
-  el('inp-P').value    = p.P;
-  el('inp-Mx').value   = p.Mx;
-  el('inp-My').value   = p.My;
-  el('inp-Fy').value   = p.Fy;
-  el('inp-E').value    = p.E;
-  el('inp-nu').value   = p.nu;
-  el('inp-Fu').value   = p.Fu;
-  drawCad();
-}
-
-function applyTemplate(kind) {
-  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
-  if (kind === 'lipped') {
-    el('tpl-lipped').classList.add('active');
-    setInputs({ name: 'C150x60x15', h: 150, b: 60, lip: 15, t: 1.5, r_i: 2.0, L: 1000, P: 1, Mx: 0, My: 0, Fy: 350, E: 200000, nu: 0.3, Fu: 450 });
-  } else if (kind === 'plain') {
-    el('tpl-plain').classList.add('active');
-    setInputs({ name: 'Plain_C150x60', h: 150, b: 60, lip: 0, t: 1.5, r_i: 0, L: 1000, P: 1, Mx: 0, My: 0, Fy: 350, E: 200000, nu: 0.3, Fu: 450 });
-  } else {
-    el('tpl-bench').classList.add('active');
-    setInputs({ name: 'Benchmark_C175x65x18', h: 174.94, b: 64.79, lip: 17.965, t: 1.52, r_i: 4.2, L: 1000.2, P: 1, Mx: 0, My: 0, Fy: 447.8, E: 195706, nu: 0.3, Fu: 525.4 });
-  }
-}
-
-function applyMaterialPreset(val) {
-  if (val === 's350') { el('inp-Fy').value = 350; el('inp-Fu').value = 420; el('inp-E').value = 200000; el('inp-nu').value = 0.3; }
-  if (val === 's450') { el('inp-Fy').value = 450; el('inp-Fu').value = 510; el('inp-E').value = 200000; el('inp-nu').value = 0.3; }
-  if (val === 's275') { el('inp-Fy').value = 275; el('inp-Fu').value = 410; el('inp-E').value = 210000; el('inp-nu').value = 0.3; }
-}
-
-async function loadPresets() {
-  try {
-    const res = await fetch('/api/presets');
-    if (!res.ok) return;
-    const data = await res.json();
-    state.presets = data.presets || [];
-    el('db-count').textContent = `${state.presets.length} shapes`;
-
-    const sel = el('preset-select');
-    state.presets.forEach((p, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
-      opt.textContent = `${p.name} (${p.h}×${p.b}×${p.lip}×${p.t})`;
-      sel.appendChild(opt);
-    });
-    renderDbList('');
-  } catch (err) {
-    el('db-count').textContent = 'Unavailable';
-  }
-}
-
-function renderDbList(filter) {
-  const q = filter.trim().toLowerCase();
-  const items = state.presets.map((p, idx) => ({ p, idx })).filter(({ p }) => !q || p.name.toLowerCase().includes(q));
-  el('db-list').innerHTML = items.slice(0, 60).map(({ p, idx }) => `
-    <button type="button" class="db-item" onclick="selectPreset(${idx})">
-      <span>${p.name}</span>
-      <span class="db-dims">${p.h}×${p.b}×${p.t}</span>
-    </button>
-  `).join('');
-}
-
-function selectPreset(idx) {
-  const p = state.presets[idx];
-  if (!p) return;
-  el('preset-select').value = String(idx);
-  setInputs(p);
-}
-
-el('preset-select').addEventListener('change', e => { if (e.target.value !== '') selectPreset(Number(e.target.value)); });
-el('db-search').addEventListener('input', e => renderDbList(e.target.value));
-document.querySelectorAll('#analysis-form input').forEach(inp => inp.addEventListener('input', drawCad));
-
-// ==================== TABS ====================
-function switchInspTab(btn) {
-  document.querySelectorAll('.insp-tab').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.insp-panel').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  el(btn.dataset.itab).classList.add('active');
-}
-
-function switchResTab(btn) {
-  document.querySelectorAll('.res-tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.res-tab-panel').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  el(btn.dataset.rtab).classList.add('active');
-}
-
-function setStage(stage) {
-  state.stage = stage;
-  document.querySelectorAll('.stage-pill').forEach(p => p.classList.toggle('active', p.dataset.stage === stage));
-  const labels = {
-    gross: 'Gross C-Section',
-    local_iter1: 'Local Buckling — Iteration 1',
-    local_iter2: 'Local Buckling — Iteration 2',
-    local_iter3: 'Local Buckling — Iteration 3',
-    distortional: 'Distortional Buckling',
-  };
-  el('canvas-watermark').innerHTML = `<strong>Stage:</strong> ${labels[stage] || stage} &bull; Drag to pan, scroll to zoom`;
-  drawCad();
-}
-
-// ==================== SINGLE SECTION ANALYSIS ====================
-async function triggerCalculate() {
-  switchWorkspace('single');
-  const payload = readInputs();
-  const errBox = el('error-box');
-  const pill = el('status-pill');
-
-  errBox.classList.remove('active');
-  pill.className = 'status-pill busy';
-  pill.textContent = 'Analyzing…';
-  el('btn-analyze').disabled = true;
-  el('top-calc').disabled = true;
-  el('btn-text').textContent = '⏳ Running Pipeline…';
-
-  try {
-    const res = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || `HTTP ${res.status}`);
+      html += dimBadge(b / 2, h + gap * 0.75, `t=${t}  r=${r_i}`);
+      dims.innerHTML = html;
     }
-    const data = await res.json();
-    state.lastData = data;
-    state.analysisId = data.analysis_id || null;
-    renderResults(data);
 
-    pill.className = 'status-pill ok';
-    pill.textContent = `Solved: ${data.section_name}`;
-  } catch (err) {
-    errBox.textContent = '❌ ' + err.message;
-    errBox.classList.add('active');
-    pill.className = 'status-pill err';
-    pill.textContent = 'Error';
-  } finally {
-    el('btn-analyze').disabled = false;
-    el('top-calc').disabled = false;
-    el('btn-text').textContent = '▶ Calculate Section Properties';
-  }
-}
-
-function fmt(v) {
-  if (v === null || v === undefined || v === 'N/A') return 'N/A';
-  if (typeof v === 'string') return v;
-  return Number(v).toFixed(4);
-}
-
-function findGroupVal(groups, needle) {
-  for (const g of (groups || [])) {
-    for (const it of (g.items || [])) {
-      if (it.label && it.label.includes(needle)) return it.value;
+    // ==================== ZOOM & PAN ====================
+    function zoomBy(f) { state.zoom = Math.max(0.3, Math.min(8, state.zoom * f)); drawCad(); }
+    function resetZoom() { state.zoom = 1; state.panX = 0; state.panY = 0; drawCad(); }
+    function toggleGrid() {
+      state.showGrid = !state.showGrid;
+      el('grid-rect').style.display = state.showGrid ? 'block' : 'none';
+      el('btn-grid').classList.toggle('active', !state.showGrid);
     }
-  }
-  return null;
-}
+    function toggleDims() {
+      state.showDims = !state.showDims;
+      el('btn-dims').classList.toggle('active', !state.showDims);
+      drawCad();
+    }
 
-function fmtSci(v) {
-  if (v === null || v === undefined || v === 'N/A') return 'N/A';
-  const n = Number(v);
-  if (!Number.isFinite(n)) return String(v);
-  if (Math.abs(n) >= 1e7) return n.toExponential(3);
-  return n.toFixed(2);
-}
+    const svgEl = el('cad-svg');
+    svgEl.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+    svgEl.addEventListener('mousedown', e => { state.dragging = true; state.dragStart = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('mousemove', e => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.dragStart.x;
+      const dy = e.clientY - state.dragStart.y;
+      state.dragStart = { x: e.clientX, y: e.clientY };
+      const scale = 0.45 / state.zoom;
+      state.panX += dx * scale;
+      state.panY += dy * scale;
+      drawCad();
+    });
+    window.addEventListener('mouseup', () => { state.dragging = false; });
 
-function renderResults(data) {
-  el('result-name').textContent = data.section_name;
-  const s = data.summary;
-  const gMode = (data.buckling_modes && data.buckling_modes.gross) || {};
+    // ==================== TEMPLATES & PRESETS ====================
+    function setInputs(p) {
+      el('inp-name').value = p.name;
+      el('inp-h').value = p.h;
+      el('inp-b').value = p.b;
+      el('inp-lip').value = p.lip;
+      el('inp-t').value = p.t;
+      el('inp-ri').value = p.r_i;
+      el('inp-L').value = p.L;
+      el('inp-P').value = p.P;
+      el('inp-Mx').value = p.Mx;
+      el('inp-My').value = p.My;
+      el('inp-Fy').value = p.Fy;
+      el('inp-E').value = p.E;
+      el('inp-nu').value = p.nu;
+      el('inp-Fu').value = p.Fu;
+      drawCad();
+    }
 
-  ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
-  el('top-jump-results').style.display = 'inline-flex';
+    function applyTemplate(kind) {
+      document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+      el('tpl-lipped').classList.add('active');
+      setInputs({ name: 'C175x65x18', h: 174.94, b: 64.79, lip: 17.965, t: 1.52, r_i: 4.2, L: 1000.2, P: 1, Mx: 0, My: 0, Fy: 447.8, E: 195706, nu: 0.3, Fu: 525.4 });
+    }
 
-  el('fs-badge').textContent = 'Calculated';
-  el('fs-ag').textContent   = `${fmt(s.Ag)} mm²`;
-  el('fs-cent').textContent = `(${fmt(gMode.cx)}, ${fmt(gMode.cy)})`;
-  el('fs-ixx').textContent  = `${fmtSci(findGroupVal(data.groups, 'Major, Ixx'))} mm⁴`;
-  el('fs-iyy').textContent  = `${fmtSci(findGroupVal(data.groups, 'Minor, Iyy'))} mm⁴`;
-  el('fs-it').textContent   = `${fmtSci(findGroupVal(data.groups, 'Torsion Constant, It'))} mm⁴`;
-  el('fs-iw').textContent   = `${fmtSci(findGroupVal(data.groups, 'Warping Constant, Iw'))} mm⁶`;
-  el('fs-xs').textContent   = `${fmt(findGroupVal(data.groups, 'Shear Center X, Xs'))} mm`;
+    function applyMaterialPreset(val) {
+      if (val === 's350') { el('inp-Fy').value = 350; el('inp-Fu').value = 420; el('inp-E').value = 200000; el('inp-nu').value = 0.3; }
+      if (val === 's450') { el('inp-Fy').value = 450; el('inp-Fu').value = 510; el('inp-E').value = 200000; el('inp-nu').value = 0.3; }
+      if (val === 's275') { el('inp-Fy').value = 275; el('inp-Fu').value = 410; el('inp-E').value = 210000; el('inp-nu').value = 0.3; }
+    }
 
-  const stats = [
-    { label: 'Gross Area Ag', value: fmt(s.Ag), unit: 'mm²' },
-    { label: 'Effective Area Aeff', value: fmt(s.Aeff), unit: 'mm²' },
-    { label: 'Compression Nb,Rd', value: fmt(s.NbRd_kN), unit: 'kN' },
-    { label: 'Design Load Ned', value: fmt(s.Ned_kN), unit: 'kN' },
-    { label: 'Bending Mb,Rd', value: fmt(s.MbRd_kNm), unit: 'kN·m' },
-    { label: 'Distortional Status', value: s.distortional_status, unit: '' },
-  ];
-  el('summary-cards').innerHTML = stats.map(st => `
+    document.querySelectorAll('#analysis-form input').forEach(inp => inp.addEventListener('input', drawCad));
+
+    // ==================== TABS ====================
+    function switchInspTab(btn) {
+      document.querySelectorAll('.insp-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.insp-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      el(btn.dataset.itab).classList.add('active');
+    }
+
+    function switchResTab(btn) {
+      document.querySelectorAll('.res-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.res-tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      el(btn.dataset.rtab).classList.add('active');
+    }
+
+    function setStage(stage) {
+      state.stage = stage;
+      document.querySelectorAll('.stage-pill').forEach(p => p.classList.toggle('active', p.dataset.stage === stage));
+      const labels = {
+        gross: 'Gross C-Section',
+        local_iter1: 'Local Buckling — Iteration 1',
+        local_iter2: 'Local Buckling — Iteration 2',
+        local_iter3: 'Local Buckling — Iteration 3',
+        distortional: 'Distortional Buckling',
+      };
+      el('canvas-watermark').innerHTML = `<strong>Stage:</strong> ${labels[stage] || stage} &bull; Drag to pan, scroll to zoom`;
+      drawCad();
+    }
+
+    // ==================== SINGLE SECTION ANALYSIS ====================
+    async function triggerCalculate() {
+      switchWorkspace('single');
+      const payload = readInputs();
+      const errBox = el('error-box');
+      const pill = el('status-pill');
+
+      errBox.classList.remove('active');
+      pill.className = 'status-pill busy';
+      pill.textContent = 'Analyzing…';
+      el('btn-analyze').disabled = true;
+      el('top-calc').disabled = true;
+      el('btn-text').textContent = '⏳ Running Pipeline…';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        state.lastData = data;
+        state.analysisId = data.analysis_id || null;
+        renderResults(data);
+
+        pill.className = 'status-pill ok';
+        pill.textContent = `Solved: ${data.section_name}`;
+      } catch (err) {
+        errBox.textContent = '❌ ' + err.message;
+        errBox.classList.add('active');
+        pill.className = 'status-pill err';
+        pill.textContent = 'Error';
+      } finally {
+        el('btn-analyze').disabled = false;
+        el('top-calc').disabled = false;
+        el('btn-text').textContent = '▶ Calculate Section Properties';
+      }
+    }
+
+    function fmt(v) {
+      if (v === null || v === undefined || v === 'N/A') return 'N/A';
+      if (typeof v === 'string') return v;
+      return Number(v).toFixed(4);
+    }
+
+    function findGroupVal(groups, needle) {
+      for (const g of (groups || [])) {
+        for (const it of (g.items || [])) {
+          if (it.label && it.label.includes(needle)) return it.value;
+        }
+      }
+      return null;
+    }
+
+    function fmtSci(v) {
+      if (v === null || v === undefined || v === 'N/A') return 'N/A';
+      const n = Number(v);
+      if (!Number.isFinite(n)) return String(v);
+      if (Math.abs(n) >= 1e7) return n.toExponential(3);
+      return n.toFixed(2);
+    }
+
+    function renderResults(data) {
+      el('result-name').textContent = data.section_name;
+      const s = data.summary;
+      const gMode = (data.buckling_modes && data.buckling_modes.gross) || {};
+
+      ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
+      el('top-jump-results').style.display = 'inline-flex';
+
+      el('fs-badge').textContent = 'Calculated';
+      el('fs-ag').textContent = `${fmt(s.Ag)} mm²`;
+      el('fs-cent').textContent = `(${fmt(gMode.cx)}, ${fmt(gMode.cy)})`;
+      el('fs-ixx').textContent = `${fmtSci(findGroupVal(data.groups, 'Major, Ixx'))} mm⁴`;
+      el('fs-iyy').textContent = `${fmtSci(findGroupVal(data.groups, 'Minor, Iyy'))} mm⁴`;
+      el('fs-it').textContent = `${fmtSci(findGroupVal(data.groups, 'Torsion Constant, It'))} mm⁴`;
+      el('fs-iw').textContent = `${fmtSci(findGroupVal(data.groups, 'Warping Constant, Iw'))} mm⁶`;
+      el('fs-xs').textContent = `${fmt(findGroupVal(data.groups, 'Shear Center X, Xs'))} mm`;
+
+      const stats = [
+        { label: 'Gross Area Ag', value: fmt(s.Ag), unit: 'mm²' },
+        { label: 'Effective Area Aeff', value: fmt(s.Aeff), unit: 'mm²' },
+        { label: 'Compression Nb,Rd', value: fmt(s.NbRd_kN), unit: 'kN' },
+        { label: 'Design Load Ned', value: fmt(s.Ned_kN), unit: 'kN' },
+        { label: 'Bending Mb,Rd', value: fmt(s.MbRd_kNm), unit: 'kN·m' },
+        { label: 'Distortional Status', value: s.distortional_status, unit: '' },
+      ];
+      el('summary-cards').innerHTML = stats.map(st => `
     <div class="summary-stat">
       <div class="label">${st.label}</div>
       <div class="value">${st.value}</div>
@@ -1152,103 +1877,103 @@ function renderResults(data) {
     </div>
   `).join('');
 
-  el('prop-tables').innerHTML = data.groups.map(g => {
-    const rows = g.items.map(it => `
+      el('prop-tables').innerHTML = data.groups.map(g => {
+        const rows = g.items.map(it => `
       <tr class="prop-row ${it.starred ? 'starred' : ''}" data-label="${it.label.toLowerCase()}">
         <th>${it.label}</th>
         <td>${typeof it.value === 'number' ? fmt(it.value) : it.value}</td>
       </tr>
     `).join('');
-    return `<table class="prop-table"><caption>${g.title}</caption><tbody>${rows}</tbody></table>`;
-  }).join('');
+        return `<table class="prop-table"><caption>${g.title}</caption><tbody>${rows}</tbody></table>`;
+      }).join('');
 
-  const modeLabels = {
-    gross: '1 · Gross Section',
-    local_iter1: '2 · Local Buckling — Iteration 1',
-    local_iter2: '3 · Local Buckling — Iteration 2',
-    local_iter3: '4 · Local Buckling — Iteration 3',
-    distortional: '5 · Distortional Buckling',
-  };
-  el('mode-cards').innerHTML = Object.keys(data.buckling_modes).map(key => {
-    const m = data.buckling_modes[key];
-    const rows = Object.entries(m).map(([k, v]) => `
+      const modeLabels = {
+        gross: '1 · Gross Section',
+        local_iter1: '2 · Local Buckling — Iteration 1',
+        local_iter2: '3 · Local Buckling — Iteration 2',
+        local_iter3: '4 · Local Buckling — Iteration 3',
+        distortional: '5 · Distortional Buckling',
+      };
+      el('mode-cards').innerHTML = Object.keys(data.buckling_modes).map(key => {
+        const m = data.buckling_modes[key];
+        const rows = Object.entries(m).map(([k, v]) => `
       <div class="mode-row"><span class="mk">${k}</span><span class="mv">${typeof v === 'number' ? fmt(v) : v}</span></div>
     `).join('');
-    return `<div class="mode-card"><div class="mode-header">${modeLabels[key] || key}</div><div class="mode-body">${rows}</div></div>`;
-  }).join('');
+        return `<div class="mode-card"><div class="mode-header">${modeLabels[key] || key}</div><div class="mode-body">${rows}</div></div>`;
+      }).join('');
 
-  if (data.diagrams) {
-    el('img-summary').src    = 'data:image/png;base64,' + data.diagrams.summary_png_b64;
-    el('img-iterations').src = 'data:image/png;base64,' + data.diagrams.iterations_png_b64;
-  }
+      if (data.diagrams) {
+        el('img-summary').src = 'data:image/png;base64,' + data.diagrams.summary_png_b64;
+        el('img-iterations').src = 'data:image/png;base64,' + data.diagrams.iterations_png_b64;
+      }
 
-  el('results-area').classList.add('active');
-  drawCad();
-}
-
-function filterProps(q) {
-  const needle = q.trim().toLowerCase();
-  document.querySelectorAll('.prop-row').forEach(tr => {
-    tr.style.display = !needle || tr.dataset.label.includes(needle) ? '' : 'none';
-  });
-}
-
-function jumpToResults() {
-  el('results-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// ==================== BATCH EXCEL UPLOAD & ANALYSIS ====================
-const dropzone = el('excel-dropzone');
-const fileInput = el('batch-file-input');
-
-function setBatchFile(file) {
-  if (!file) return;
-  state.batchFile = file;
-  el('dropzone-title').textContent = `📄 Selected: ${file.name}`;
-  el('dropzone-sub').textContent = `${(file.size / 1024).toFixed(1)} KB — Ready to run batch analysis`;
-  el('btn-run-batch').disabled = false;
-}
-
-fileInput.addEventListener('change', e => {
-  if (e.target.files && e.target.files[0]) setBatchFile(e.target.files[0]);
-});
-dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
-dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-dropzone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropzone.classList.remove('dragover');
-  if (e.dataTransfer.files && e.dataTransfer.files[0]) setBatchFile(e.dataTransfer.files[0]);
-});
-
-async function runBatchUpload() {
-  if (!state.batchFile) return;
-  const errBox = el('batch-error');
-  const pill = el('status-pill');
-  errBox.classList.remove('active');
-  pill.className = 'status-pill busy';
-  pill.textContent = 'Batch Running…';
-  el('btn-run-batch').disabled = true;
-  el('btn-run-batch').textContent = '⏳ Analyzing Excel…';
-
-  try {
-    const res = await fetch('/api/analyze-batch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream' },
-      body: state.batchFile,
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || `HTTP ${res.status}`);
+      el('results-area').classList.add('active');
+      drawCad();
     }
-    const data = await res.json();
-    state.batchId = data.batch_id || null;
-    state.batchRows = data.rows || [];
 
-    el('batch-summary-cards').innerHTML = [
-      { label: 'Total Sections', value: data.total, unit: 'rows' },
-      { label: 'Succeeded', value: data.succeeded, unit: 'passed' },
-      { label: 'Failed', value: data.failed, unit: 'errors' },
-    ].map(st => `
+    function filterProps(q) {
+      const needle = q.trim().toLowerCase();
+      document.querySelectorAll('.prop-row').forEach(tr => {
+        tr.style.display = !needle || tr.dataset.label.includes(needle) ? '' : 'none';
+      });
+    }
+
+    function jumpToResults() {
+      el('results-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ==================== BATCH EXCEL UPLOAD & ANALYSIS ====================
+    const dropzone = el('excel-dropzone');
+    const fileInput = el('batch-file-input');
+
+    function setBatchFile(file) {
+      if (!file) return;
+      state.batchFile = file;
+      el('dropzone-title').textContent = `📄 Selected: ${file.name}`;
+      el('dropzone-sub').textContent = `${(file.size / 1024).toFixed(1)} KB — Ready to run batch analysis`;
+      el('btn-run-batch').disabled = false;
+    }
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) setBatchFile(e.target.files[0]);
+    });
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) setBatchFile(e.dataTransfer.files[0]);
+    });
+
+    async function runBatchUpload() {
+      if (!state.batchFile) return;
+      const errBox = el('batch-error');
+      const pill = el('status-pill');
+      errBox.classList.remove('active');
+      pill.className = 'status-pill busy';
+      pill.textContent = 'Batch Running…';
+      el('btn-run-batch').disabled = true;
+      el('btn-run-batch').textContent = '⏳ Analyzing Excel…';
+
+      try {
+        const res = await fetch('/api/analyze-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: state.batchFile,
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        state.batchId = data.batch_id || null;
+        state.batchRows = data.rows || [];
+
+        el('batch-summary-cards').innerHTML = [
+          { label: 'Total Sections', value: data.total, unit: 'rows' },
+          { label: 'Succeeded', value: data.succeeded, unit: 'passed' },
+          { label: 'Failed', value: data.failed, unit: 'errors' },
+        ].map(st => `
       <div class="summary-stat">
         <div class="label">${st.label}</div>
         <div class="value">${st.value}</div>
@@ -1256,7 +1981,7 @@ async function runBatchUpload() {
       </div>
     `).join('');
 
-    el('batch-tbody').innerHTML = state.batchRows.map((r, idx) => `
+        el('batch-tbody').innerHTML = state.batchRows.map((r, idx) => `
       <tr>
         <td>${r.row}</td>
         <td><strong>${r.section_name}</strong></td>
@@ -1270,51 +1995,51 @@ async function runBatchUpload() {
       </tr>
     `).join('');
 
-    el('batch-results-wrap').style.display = 'block';
-    el('btn-dl-batch').style.display = 'inline-flex';
-    pill.className = 'status-pill ok';
-    pill.textContent = `Batch Done (${data.succeeded}/${data.total})`;
-  } catch (err) {
-    errBox.textContent = '❌ ' + err.message;
-    errBox.classList.add('active');
-    pill.className = 'status-pill err';
-    pill.textContent = 'Batch Error';
-  } finally {
-    el('btn-run-batch').disabled = false;
-    el('btn-run-batch').textContent = '▶ Run Batch Analysis';
-  }
-}
+        el('batch-results-wrap').style.display = 'block';
+        el('btn-dl-batch').style.display = 'inline-flex';
+        pill.className = 'status-pill ok';
+        pill.textContent = `Batch Done (${data.succeeded}/${data.total})`;
+      } catch (err) {
+        errBox.textContent = '❌ ' + err.message;
+        errBox.classList.add('active');
+        pill.className = 'status-pill err';
+        pill.textContent = 'Batch Error';
+      } finally {
+        el('btn-run-batch').disabled = false;
+        el('btn-run-batch').textContent = '▶ Run Batch Analysis';
+      }
+    }
 
-function inspectBatchRow(idx) {
-  const r = state.batchRows[idx];
-  if (!r || !r.inputs) return;
-  setInputs(r.inputs);
-  switchWorkspace('single');
-  if (r.status === 'PASS') triggerCalculate();
-}
+    function inspectBatchRow(idx) {
+      const r = state.batchRows[idx];
+      if (!r || !r.inputs) return;
+      setInputs(r.inputs);
+      switchWorkspace('single');
+      if (r.status === 'PASS') triggerCalculate();
+    }
 
-// ==================== DOWNLOADS ====================
-function sidQuery(id) { return id ? `?sid=${encodeURIComponent(id)}` : ''; }
-function downloadXlsx() { window.open('/api/download/xlsx' + sidQuery(state.analysisId), '_blank'); }
-function downloadPdf()  { window.open('/api/download/pdf' + sidQuery(state.analysisId), '_blank'); }
-function downloadImg(kind) { window.open('/api/diagram/' + kind + sidQuery(state.analysisId), '_blank'); }
-function downloadTemplateXlsx() { window.open('/api/template/xlsx', '_blank'); }
-function downloadBatchXlsx()    { window.open('/api/download/batch-xlsx' + sidQuery(state.batchId), '_blank'); }
+    // ==================== DOWNLOADS ====================
+    function sidQuery(id) { return id ? `?sid=${encodeURIComponent(id)}` : ''; }
+    function downloadXlsx() { window.open('/api/download/xlsx' + sidQuery(state.analysisId), '_blank'); }
+    function downloadPdf() { window.open('/api/download/pdf' + sidQuery(state.analysisId), '_blank'); }
+    function downloadImg(kind) { window.open('/api/diagram/' + kind + sidQuery(state.analysisId), '_blank'); }
+    function downloadTemplateXlsx() { window.open('/api/template/xlsx', '_blank'); }
+    function downloadBatchXlsx() { window.open('/api/download/batch-xlsx' + sidQuery(state.batchId), '_blank'); }
 
-function downloadSvgSnapshot() {
-  const svgData = new XMLSerializer().serializeToString(el('cad-svg'));
-  const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${el('inp-name').value || 'section'}_cad.svg`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+    function downloadSvgSnapshot() {
+      const svgData = new XMLSerializer().serializeToString(el('cad-svg'));
+      const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${el('inp-name').value || 'section'}_cad.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-// ==================== INIT ====================
-loadPresets();
-drawCad();
-</script>
+    // ==================== INIT ====================
+    drawCad();
+  </script>
 </body>
+
 </html>

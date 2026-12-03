@@ -143,16 +143,22 @@ def plot_c_section_summary(section, output_target=None):
         cx_dist = cx_loc
     cy_dist = cy_gross
 
-    x_margin = b * 0.42
-    y_margin = h * 0.16
+    x_margin = max(28.0, b * 0.55)
+    y_margin_top = max(32.0, h * 0.24)
+    y_margin_bot = max(40.0, h * 0.28)
     xlims = (-x_margin, b + x_margin)
-    ylims = (-y_margin, h + y_margin)
+    ylims = (-y_margin_bot, h + y_margin_top)
+    dim_x_off = max(11.0, b * 0.18)
+    dim_y_top = max(10.0, h * 0.065)
+    dim_y_top_hi = dim_y_top + max(13.0, h * 0.085)
+    dim_y_bot = max(11.0, h * 0.075)
+    f2_off = dim_y_top_hi if (b - (t + be1_f + be2_f) < b * 0.42) else dim_y_top
 
     with _PLOT_LOCK:
-        fig = Figure(figsize=(14, 7), dpi=300)
+        fig = Figure(figsize=(15, 7.5), dpi=300)
         FigureCanvasAgg(fig)
         axes = fig.subplots(1, 3)
-        fig.subplots_adjust(left=0.06, right=0.96, top=0.88, bottom=0.14, wspace=0.35)
+        fig.subplots_adjust(left=0.05, right=0.97, top=0.88, bottom=0.14, wspace=0.42)
 
         # 1. GROSS PANEL
         ax = axes[0]
@@ -170,14 +176,14 @@ def plot_c_section_summary(section, output_target=None):
         ax.add_patch(patches.Polygon(gross_poly, closed=True, edgecolor='black', facecolor='none', lw=1.2))
 
         draw_centroid_marker(ax, cx_gross, cy_gross)
-        draw_cad_dim_v(ax, 0, 0, h, f"{h:.4g}", offset=-14)
-        draw_cad_dim_h(ax, 0, b, h, f"{b:.4g}", offset=14)
-        draw_cad_dim_v(ax, b, h - c, h, f"{c:.4g}", offset=12)
+        draw_cad_dim_v(ax, 0, 0, h, f"{h:.4g}", offset=-dim_x_off)
+        draw_cad_dim_h(ax, 0, b, h, f"{b:.4g}", offset=dim_y_top)
+        draw_cad_dim_v(ax, b, h - c, h, f"{c:.4g}", offset=dim_x_off)
 
         ax.plot([cx_gross, cx_gross], [0, cy_gross - 5], color='black', lw=0.6, linestyle='--')
-        draw_cad_dim_h(ax, 0, cx_gross, 0, f"{cx_gross:.4g}", offset=-14)
-        draw_thickness_callout(ax, b - t, c / 2.0, t, dx=-16, dy=8)
-        ax.text(b / 2.0, -y_margin * 0.75, f"Agross = {ag_val:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
+        draw_cad_dim_h(ax, 0, cx_gross, 0, f"{cx_gross:.4g}", offset=-dim_y_bot)
+        draw_thickness_callout(ax, b - t, c / 2.0, t, dx=dim_x_off * 0.95, dy=0)
+        ax.text(b / 2.0, -y_margin_bot * 0.80, f"Agross = {ag_val:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
 
         # 2. LOCAL BUCKLING PANEL
         ax = axes[1]
@@ -216,15 +222,15 @@ def plot_c_section_summary(section, output_target=None):
         ax.add_patch(patches.Polygon(br_poly, closed=True, edgecolor='black', facecolor='none', lw=1.2))
 
         draw_centroid_marker(ax, cx_loc, cy_loc)
-        draw_cad_dim_h(ax, t, t + be1_f, h, f"{be1_f:.4g}", offset=12)
-        draw_cad_dim_h(ax, b - (t + be2_f), b - t, h, f"{be2_f:.4g}", offset=12)
-        draw_cad_dim_v(ax, 0, 0, t + be2_w, f"{be2_w:.4g}", offset=-12)
-        draw_cad_dim_v(ax, b, 0, t + be_l, f"{be_l:.4g}", offset=12)
+        draw_cad_dim_h(ax, t, t + be1_f, h, f"{be1_f:.4g}", offset=dim_y_top)
+        draw_cad_dim_h(ax, b - (t + be2_f), b - t, h, f"{be2_f:.4g}", offset=f2_off)
+        draw_cad_dim_v(ax, 0, 0, t + be2_w, f"{be2_w:.4g}", offset=-dim_x_off)
+        draw_cad_dim_v(ax, b, h - (t + be_l), h, f"{be_l:.4g}", offset=dim_x_off)
 
         ax.plot([cx_loc, cx_loc], [0, cy_loc - 5], color='black', lw=0.6, linestyle='--')
-        draw_cad_dim_h(ax, 0, cx_loc, 0, f"{cx_loc:.4g}", offset=-14)
-        draw_thickness_callout(ax, b - t, (t + be_l)/2.0, t, dx=14, dy=-8)
-        ax.text(b / 2.0, -y_margin * 0.75, f"Aeff = {aeff_loc:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
+        draw_cad_dim_h(ax, 0, cx_loc, 0, f"{cx_loc:.4g}", offset=-dim_y_bot)
+        draw_thickness_callout(ax, b - t, (t + be_l)/2.0, t, dx=dim_x_off * 0.95, dy=0)
+        ax.text(b / 2.0, -y_margin_bot * 0.80, f"Aeff = {aeff_loc:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
 
         # 3. DISTORTIONAL BUCKLING PANEL
         ax = axes[2]
@@ -254,16 +260,16 @@ def plot_c_section_summary(section, output_target=None):
         ax.add_patch(patches.Polygon(br_red_poly, closed=True, edgecolor='black', facecolor='none', lw=1.2))
 
         draw_centroid_marker(ax, cx_dist, cy_dist)
-        draw_cad_dim_h(ax, t, t + be1_f, h, f"{be1_f:.4g}", offset=12)
-        draw_cad_dim_h(ax, b - (t_red + be2_f), b - t_red, h, f"{be2_f:.4g}", offset=12)
-        draw_cad_dim_v(ax, 0, 0, t + be2_w, f"{be2_w:.4g}", offset=-12)
-        draw_cad_dim_v(ax, b, 0, t_red + be_l, f"{be_l:.4g}", offset=12)
+        draw_cad_dim_h(ax, t, t + be1_f, h, f"{be1_f:.4g}", offset=dim_y_top)
+        draw_cad_dim_h(ax, b - (t_red + be2_f), b - t_red, h, f"{be2_f:.4g}", offset=f2_off)
+        draw_cad_dim_v(ax, 0, 0, t + be2_w, f"{be2_w:.4g}", offset=-dim_x_off)
+        draw_cad_dim_v(ax, b, h - (t_red + be_l), h, f"{be_l:.4g}", offset=dim_x_off)
 
         ax.plot([cx_dist, cx_dist], [0, cy_dist - 5], color='black', lw=0.6, linestyle='--')
-        draw_cad_dim_h(ax, 0, cx_dist, 0, f"{cx_dist:.4g}", offset=-14)
-        draw_thickness_callout(ax, 0, t + be2_w/2.0, t, dx=-16, dy=10)
-        draw_thickness_callout(ax, b - t_red, (t_red + be_l)/2.0, t_red, dx=14, dy=-8)
-        ax.text(b / 2.0, -y_margin * 0.75, f"Aeff = {aeff_dist:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
+        draw_cad_dim_h(ax, 0, cx_dist, 0, f"{cx_dist:.4g}", offset=-dim_y_bot)
+        draw_thickness_callout(ax, 0, h - (t + be1_w/2.0), t, dx=-dim_x_off * 0.95, dy=0)
+        draw_thickness_callout(ax, b - t_red, (t_red + be_l)/2.0, t_red, dx=dim_x_off * 0.95, dy=0)
+        ax.text(b / 2.0, -y_margin_bot * 0.80, f"Aeff = {aeff_dist:.4g} mm$^2$", ha='center', va='top', fontsize=11, fontname='DejaVu Sans')
 
         fig.text(0.5, 0.04, "All dimensions in mm", ha='center', va='center', fontsize=11, fontname='DejaVu Sans')
         fig.savefig(output_target, bbox_inches='tight', dpi=300, format='png')
@@ -347,16 +353,21 @@ def plot_c_section_iterations(section, output_target=None):
         ("DISTORTIONAL BUCKLING", aeff_d, cx_d, be1_w1, be1_f3, be2_f3, be_ld, t_red, True),
     ]
 
-    x_margin = b * 0.42
-    y_margin = h * 0.16
+    x_margin = max(28.0, b * 0.55)
+    y_margin_top = max(32.0, h * 0.24)
+    y_margin_bot = max(40.0, h * 0.28)
     xlims = (-x_margin, b + x_margin)
-    ylims = (-y_margin, h + y_margin)
+    ylims = (-y_margin_bot, h + y_margin_top)
+    dim_x_off = max(11.0, b * 0.18)
+    dim_y_top = max(10.0, h * 0.065)
+    dim_y_top_hi = dim_y_top + max(13.0, h * 0.085)
+    dim_y_bot = max(11.0, h * 0.075)
 
     with _PLOT_LOCK:
-        fig = Figure(figsize=(22, 7), dpi=300)
+        fig = Figure(figsize=(23, 7.5), dpi=300)
         FigureCanvasAgg(fig)
         axes = fig.subplots(1, 5)
-        fig.subplots_adjust(left=0.04, right=0.98, top=0.88, bottom=0.14, wspace=0.32)
+        fig.subplots_adjust(left=0.04, right=0.98, top=0.88, bottom=0.14, wspace=0.38)
 
         for idx, (title, area_v, cx_v, w_w, f1, f2, l_v, t_stiff, is_dist) in enumerate(stages):
             ax = axes[idx]
@@ -374,10 +385,10 @@ def plot_c_section_iterations(section, output_target=None):
                     (b, h), (0, h), (0, 0)
                 ]
                 ax.add_patch(patches.Polygon(gross_poly, closed=True, edgecolor='black', facecolor='none', lw=1.2))
-                draw_cad_dim_v(ax, 0, 0, h, f"{h:.4g}", offset=-14)
-                draw_cad_dim_h(ax, 0, b, h, f"{b:.4g}", offset=14)
-                draw_cad_dim_v(ax, b, h - c, h, f"{c:.4g}", offset=12)
-                draw_thickness_callout(ax, b - t, c / 2.0, t, dx=-16, dy=8)
+                draw_cad_dim_v(ax, 0, 0, h, f"{h:.4g}", offset=-dim_x_off)
+                draw_cad_dim_h(ax, 0, b, h, f"{b:.4g}", offset=dim_y_top)
+                draw_cad_dim_v(ax, b, h - c, h, f"{c:.4g}", offset=dim_x_off)
+                draw_thickness_callout(ax, b - t, c / 2.0, t, dx=dim_x_off * 0.95, dy=0)
                 label_pref = "Agross"
             else:
                 # Effective polygon with removed buckled zones
@@ -410,23 +421,24 @@ def plot_c_section_iterations(section, output_target=None):
                 ax.add_patch(patches.Polygon(tr, closed=True, edgecolor='black', facecolor='none', lw=1.2))
                 ax.add_patch(patches.Polygon(br, closed=True, edgecolor='black', facecolor='none', lw=1.2))
 
-                draw_cad_dim_h(ax, t, t + f1, h, f"{f1:.4g}", offset=12)
-                draw_cad_dim_h(ax, b - (t_curr + f2), b - t_curr, h, f"{f2:.4g}", offset=12)
-                draw_cad_dim_v(ax, 0, 0, t + w_w, f"{w_w:.4g}", offset=-12)
-                draw_cad_dim_v(ax, b, 0, t_curr + l_v, f"{l_v:.4g}", offset=12)
+                f2_off = dim_y_top_hi if (b - (t_curr + f1 + f2) < b * 0.42) else dim_y_top
+                draw_cad_dim_h(ax, t, t + f1, h, f"{f1:.4g}", offset=dim_y_top)
+                draw_cad_dim_h(ax, b - (t_curr + f2), b - t_curr, h, f"{f2:.4g}", offset=f2_off)
+                draw_cad_dim_v(ax, 0, 0, t + w_w, f"{w_w:.4g}", offset=-dim_x_off)
+                draw_cad_dim_v(ax, b, h - (t_curr + l_v), h, f"{l_v:.4g}", offset=dim_x_off)
 
                 if is_dist:
-                    draw_thickness_callout(ax, 0, t + w_w/2.0, t, dx=-16, dy=10)
-                    draw_thickness_callout(ax, b - t_curr, (t_curr + l_v)/2.0, t_curr, dx=14, dy=-8)
+                    draw_thickness_callout(ax, 0, h - (t + w_w/2.0), t, dx=-dim_x_off * 0.95, dy=0)
+                    draw_thickness_callout(ax, b - t_curr, (t_curr + l_v)/2.0, t_curr, dx=dim_x_off * 0.95, dy=0)
                 else:
-                    draw_thickness_callout(ax, b - t, (t + l_v)/2.0, t, dx=14, dy=-8)
+                    draw_thickness_callout(ax, b - t, (t + l_v)/2.0, t, dx=dim_x_off * 0.95, dy=0)
 
                 label_pref = "Aeff"
 
             draw_centroid_marker(ax, cx_v, cy)
             ax.plot([cx_v, cx_v], [0, cy - 5], color='black', lw=0.6, linestyle='--')
-            draw_cad_dim_h(ax, 0, cx_v, 0, f"{cx_v:.4g}", offset=-14)
-            ax.text(b / 2.0, -y_margin * 0.75, f"{label_pref} = {area_v:.4g} mm$^2$", ha='center', va='top', fontsize=10.5, fontname='DejaVu Sans')
+            draw_cad_dim_h(ax, 0, cx_v, 0, f"{cx_v:.4g}", offset=-dim_y_bot)
+            ax.text(b / 2.0, -y_margin_bot * 0.80, f"{label_pref} = {area_v:.4g} mm$^2$", ha='center', va='top', fontsize=10.5, fontname='DejaVu Sans')
 
         fig.text(0.5, 0.04, "All dimensions in mm", ha='center', va='center', fontsize=11, fontname='DejaVu Sans')
         fig.savefig(output_target, bbox_inches='tight', dpi=300, format='png')

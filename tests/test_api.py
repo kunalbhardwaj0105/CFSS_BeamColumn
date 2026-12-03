@@ -147,7 +147,7 @@ async def test_index_page(client):
     r = await client.get("/")
     assert r.status_code == 200
     assert "CFSS Beam-Column" in r.text
-    assert "preset-select" in r.text
+    assert "Cad Diagrams" in r.text
     assert "downloadPdf()" in r.text
 
 

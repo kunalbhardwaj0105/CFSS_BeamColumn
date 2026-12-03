@@ -161,7 +161,7 @@ def test_diagram_and_excel_exports():
 
     wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), data_only=True)
     assert "Section Results" in wb.sheetnames
-    assert "Excel Benchmark Match" in wb.sheetnames
+    assert "Excel Benchmark Match" not in wb.sheetnames
     assert "Section Diagrams" in wb.sheetnames
 
     ws_results = wb["Section Results"]
