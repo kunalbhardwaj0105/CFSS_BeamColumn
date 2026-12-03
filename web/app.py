@@ -15,6 +15,7 @@ import base64
 from collections import OrderedDict
 import io
 import os
+import re
 import sys
 import threading
 import traceback
@@ -164,8 +165,17 @@ async def analyze(inp: SectionInput):
         raise HTTPException(status_code=500, detail=f"Analysis failed: {e}")
 
 
+def _safe_filename(name: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(name or "section")).strip("_")
+    return cleaned or "section"
+
+
 @app.get("/api/diagram/{kind}")
-async def get_diagram(kind: str, sid: str | None = Query(default=None)):
+async def get_diagram(
+    kind: str,
+    sid: str | None = Query(default=None),
+    inline: bool = Query(default=False),
+):
     """Return a PNG diagram: 'summary' or 'iterations'."""
     section = _get_session(_single_sessions, sid)
     if section is None:
@@ -175,10 +185,12 @@ async def get_diagram(kind: str, sid: str | None = Query(default=None)):
     try:
         diagrams = render_section_diagrams_bytes(section)
         key = f"{kind}_png"
+        disp = "inline" if inline else "attachment"
+        fname = f"{_safe_filename(section.name)}_{kind}.png"
         return StreamingResponse(
             io.BytesIO(diagrams[key]),
             media_type="image/png",
-            headers={"Content-Disposition": f"attachment; filename={section.name}_{kind}.png"},
+            headers={"Content-Disposition": f'{disp}; filename="{fname}"'},
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -192,11 +204,12 @@ async def download_xlsx(sid: str | None = Query(default=None)):
         raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
     try:
         xlsx_bytes = export_section_excel_bytes(section)
+        fname = f"{_safe_filename(section.name)}_report.xlsx"
         return StreamingResponse(
             io.BytesIO(xlsx_bytes),
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={
-                "Content-Disposition": f"attachment; filename={section.name}_report.xlsx"
+                "Content-Disposition": f'attachment; filename="{fname}"'
             },
         )
     except Exception as e:
@@ -204,18 +217,23 @@ async def download_xlsx(sid: str | None = Query(default=None)):
 
 
 @app.get("/api/download/pdf")
-async def download_pdf(sid: str | None = Query(default=None)):
-    """Generate and download the multi-page PDF report for the requested analysis session."""
+async def download_pdf(
+    sid: str | None = Query(default=None),
+    inline: bool = Query(default=False),
+):
+    """Generate and download/preview the multi-page PDF report for the requested analysis session."""
     section = _get_session(_single_sessions, sid)
     if section is None:
         raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
     try:
         pdf_bytes = export_section_pdf_bytes(section)
+        disp = "inline" if inline else "attachment"
+        fname = f"{_safe_filename(section.name)}_report.pdf"
         return StreamingResponse(
             io.BytesIO(pdf_bytes),
             media_type="application/pdf",
             headers={
-                "Content-Disposition": f"attachment; filename={section.name}_report.pdf"
+                "Content-Disposition": f'{disp}; filename="{fname}"'
             },
         )
     except Exception as e:

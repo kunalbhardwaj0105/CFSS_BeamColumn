@@ -1165,6 +1165,99 @@
       border: 1px solid var(--border-light);
       border-radius: 8px;
     }
+
+    /* ==================== FILE PREVIEW MODAL ==================== */
+    .preview-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, .72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .preview-backdrop.active {
+      display: flex;
+    }
+
+    .preview-modal {
+      background: #fff;
+      width: min(1160px, 96vw);
+      height: min(860px, 92vh);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+    }
+
+    .preview-hdr {
+      background: var(--topbar-bg);
+      color: #fff;
+      padding: .7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      border-bottom: 2px solid var(--copper);
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: .35rem;
+      flex-wrap: wrap;
+    }
+
+    .preview-tab {
+      border: 1px solid var(--border-dark);
+      background: #222834;
+      color: var(--text-dim);
+      padding: .35rem .75rem;
+      border-radius: 6px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preview-tab.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      background: #f1f5f9;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 520px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .preview-img-wrap {
+      text-align: center;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      height: auto;
+    }
   </style>
 </head>
 
@@ -1189,6 +1282,7 @@
 
     <div class="topbar-actions">
       <span class="status-pill" id="status-pill">Ready</span>
+      <button class="top-btn primary" id="top-preview" onclick="openPreview('pdf')" disabled>👁 Preview</button>
       <button class="top-btn" id="top-xlsx" onclick="downloadXlsx()" disabled>📥 .xlsx</button>
       <button class="top-btn" id="top-pdf" onclick="downloadPdf()" disabled>📄 PDF</button>
       <button class="top-btn" id="top-summary" onclick="downloadImg('summary')" disabled>🖼 Summary</button>
@@ -1422,8 +1516,7 @@
 
       <div class="res-card">
         <div class="res-tabs">
-          <button class="res-tab-btn active" data-rtab="rtab-props" onclick="switchResTab(this)">All Properties (Excel
-            Match)</button>
+          <button class="res-tab-btn active" data-rtab="rtab-props" onclick="switchResTab(this)">All Properties</button>
           <button class="res-tab-btn" data-rtab="rtab-buckling" onclick="switchResTab(this)">Buckling Mode
             Dimensions</button>
           <button class="res-tab-btn" data-rtab="rtab-diagrams" onclick="switchResTab(this)">Cad Diagrams</button>
@@ -1544,7 +1637,7 @@
       el('mode-batch-btn').classList.toggle('active', mode === 'batch');
       el('view-single').classList.toggle('active', mode === 'single');
       el('view-batch').classList.toggle('active', mode === 'batch');
-      const singleOnly = ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter', 'top-calc'];
+      const singleOnly = ['top-preview', 'top-xlsx', 'top-pdf', 'top-summary', 'top-iter', 'top-calc'];
       singleOnly.forEach(id => { el(id).style.display = mode === 'single' ? 'inline-flex' : 'none'; });
       if (mode === 'batch') el('top-jump-results').style.display = 'none';
       else if (state.lastData) el('top-jump-results').style.display = 'inline-flex';
@@ -1849,7 +1942,7 @@
       const s = data.summary;
       const gMode = (data.buckling_modes && data.buckling_modes.gross) || {};
 
-      ['top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
+      ['top-preview', 'top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
       el('top-jump-results').style.display = 'inline-flex';
 
       el('fs-badge').textContent = 'Calculated';
@@ -2039,6 +2132,75 @@
 
     // ==================== INIT ====================
     drawCad();
+  </script>
+
+  <!-- ==================== FILE PREVIEW MODAL ==================== -->
+  <div class="preview-backdrop" id="preview-modal" onclick="if (event.target === this) closePreview()">
+    <div class="preview-modal">
+      <div class="preview-hdr">
+        <div class="preview-tabs">
+          <button type="button" class="preview-tab active" data-ptab="pdf" onclick="switchPreviewTab('pdf')">📄 PDF Report</button>
+          <button type="button" class="preview-tab" data-ptab="xlsx" onclick="switchPreviewTab('xlsx')">📥 Excel Sheet (.xlsx)</button>
+          <button type="button" class="preview-tab" data-ptab="summary" onclick="switchPreviewTab('summary')">🖼 Summary CAD</button>
+          <button type="button" class="preview-tab" data-ptab="iterations" onclick="switchPreviewTab('iterations')">🖼 Iterations CAD</button>
+        </div>
+        <div style="display:flex; gap:.5rem; align-items:center;">
+          <button type="button" class="top-btn copper" id="preview-dl-btn" onclick="downloadActivePreview()">⬇ Download This File</button>
+          <button type="button" class="top-btn" onclick="closePreview()">✕ Close</button>
+        </div>
+      </div>
+      <div class="preview-body" id="preview-body"></div>
+    </div>
+  </div>
+
+  <script>
+    let activePreviewTab = 'pdf';
+
+    function openPreview(tab) {
+      if (!state.lastData) return;
+      el('preview-modal').classList.add('active');
+      switchPreviewTab(tab || 'pdf');
+    }
+
+    function closePreview() {
+      el('preview-modal').classList.remove('active');
+      el('preview-body').innerHTML = '';
+    }
+
+    function switchPreviewTab(tab) {
+      activePreviewTab = tab;
+      document.querySelectorAll('.preview-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.ptab === tab);
+      });
+      const body = el('preview-body');
+      const sid = sidQuery(state.analysisId);
+      const joinChar = sid ? '&' : '?';
+
+      if (tab === 'pdf') {
+        body.innerHTML = `<iframe class="preview-frame" src="/api/download/pdf${sid}${joinChar}inline=true" title="PDF Preview"></iframe>`;
+      } else if (tab === 'xlsx') {
+        const groupsHtml = (state.lastData.groups || []).map(g => {
+          const rows = g.items.map(it => `
+            <tr class="prop-row ${it.starred ? 'starred' : ''}">
+              <th>${it.label}</th>
+              <td>${typeof it.value === 'number' ? fmt(it.value) : it.value}</td>
+            </tr>
+          `).join('');
+          return `<table class="prop-table" style="margin-bottom:1rem;"><caption>${g.title}</caption><tbody>${rows}</tbody></table>`;
+        }).join('');
+        body.innerHTML = `<div style="background:#fff; padding:1rem; border-radius:8px; border:1px solid var(--border-light);">${groupsHtml}</div>`;
+      } else if (tab === 'summary') {
+        body.innerHTML = `<div class="preview-img-wrap"><img src="/api/diagram/summary${sid}${joinChar}inline=true" alt="Summary CAD Preview" /></div>`;
+      } else if (tab === 'iterations') {
+        body.innerHTML = `<div class="preview-img-wrap"><img src="/api/diagram/iterations${sid}${joinChar}inline=true" alt="Iterations CAD Preview" /></div>`;
+      }
+    }
+
+    function downloadActivePreview() {
+      if (activePreviewTab === 'pdf') downloadPdf();
+      else if (activePreviewTab === 'xlsx') downloadXlsx();
+      else downloadImg(activePreviewTab);
+    }
   </script>
 </body>
 

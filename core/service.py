@@ -462,14 +462,32 @@ def _fmt_pdf_val(val: Any) -> str:
     return str(val)
 
 
+def _clean_pdf_text(text: Any) -> str:
+    """Normalize text for crisp PDF rendering without missing-glyph boxes."""
+    s = str(text)
+    return (
+        s.replace("★", "*")
+        .replace("→", "->")
+        .replace("—", "-")
+        .replace("·", "*")
+        .replace("²", "^2")
+        .replace("³", "^3")
+        .replace("⁴", "^4")
+        .replace("⁶", "^6")
+        .strip()
+    )
+
+
 def export_section_pdf_bytes(section: CSection) -> bytes:
     """
-    Generate a multi-page in-memory PDF engineering report for an analyzed
-    CSection, including summary metrics, buckling-mode effective dimensions,
-    all 5 property groups, and embedded CAD diagrams.
+    Generate a clean, multi-page A4/landscape PDF engineering report in memory
+    with structured tables, alternating row shading, and embedded CAD diagrams.
     """
     if section is None:
         raise ValueError("Section cannot be None.")
+
+    from matplotlib.backends.backend_pdf import FigureCanvasPdf
+    import matplotlib.patches as mpatches
 
     eff = section.effective
     bk = section.buckling
@@ -481,103 +499,132 @@ def export_section_pdf_bytes(section: CSection) -> bytes:
     pdf_buf = io.BytesIO()
     with PdfPages(pdf_buf) as pdf:
         # ------------------------------------------------------------------
-        # Page 1: Title, Inputs, Summary & Buckling-Mode Effective Dimensions
+        # Page 1: Header Banner, Inputs, Key Resistances & Buckling Modes
         # ------------------------------------------------------------------
         fig1 = Figure(figsize=(8.27, 11.69), dpi=150)
-        ax1 = fig1.add_axes([0.06, 0.05, 0.88, 0.90])
+        FigureCanvasPdf(fig1)
+        ax1 = fig1.add_axes([0.05, 0.04, 0.90, 0.92])
+        ax1.set_xlim(0, 1)
+        ax1.set_ylim(0, 1)
         ax1.axis("off")
 
-        y = 0.98
-        ax1.text(0.0, y, "CFSS Beam-Column Analysis Report", fontsize=16, fontweight="bold", color="#1e3a5f", va="top")
-        y -= 0.032
+        # Top Banner
+        ax1.add_patch(mpatches.Rectangle((0.0, 0.92), 1.0, 0.075, facecolor="#181c24", edgecolor="none"))
+        ax1.add_patch(mpatches.Rectangle((0.0, 0.916), 1.0, 0.004, facecolor="#d97706", edgecolor="none"))
+        ax1.text(0.025, 0.968, "CFSS Beam-Column Analysis Report", fontsize=15, fontweight="bold", color="#ffffff", va="top")
         ax1.text(
-            0.0,
-            y,
-            f"Section: {section.name}   |   Standard: EN 1993-1-1 / 1-3 / 1-5",
-            fontsize=10,
-            color="#475569",
+            0.025,
+            0.938,
+            _clean_pdf_text(f"Section: {section.name}   |   Standard: EN 1993-1-1 / 1-3 / 1-5"),
+            fontsize=9.5,
+            color="#d1d5db",
             va="top",
         )
-        y -= 0.025
-        ax1.plot([0, 1], [y, y], color="#2563eb", lw=1.5, transform=ax1.transAxes)
-        y -= 0.03
 
-        # Inputs & Key Results
-        summary_lines = [
-            f"Geometry (mm): h = {section.h:.2f}, b = {section.b:.2f}, c = {section.lip:.3f}, t = {section.t:.2f}, r_i = {getattr(section, 'r_i', 0.0):.2f}, L = {section.length:.2f}",
-            f"Material: Fy = {section.material.Fy:.2f} MPa, E = {section.material.E:.1f} MPa, nu = {section.material.nu:.2f}, Fu = {section.material.Fu:.2f} MPa",
-            f"Loads: P = {section.load.P:.2f} N, Mx = {section.load.Mx:.2f} N·mm, My = {section.load.My:.2f} N·mm",
-            "",
-            f"Gross Area (Ag): {_fmt_pdf_val(getattr(eff, '_Ag_sheet1', gr.area))} mm²    |    Final Effective Area (Aeff): {_fmt_pdf_val(getattr(bk, 'Aeff_distortional', eff.area))} mm²",
-            f"Compression Resistance (Nb,Rd): {_fmt_pdf_val(float(bk.NbRd) / 1000.0)} kN    |    Design Load (Ned): {_fmt_pdf_val(float(bk.Ned_global) / 1000.0)} kN",
-            f"Bending Resistance (Mb,Rd): {_fmt_pdf_val(float(bk.MbRd) / 1e6)} kN·m    |    Distortional Status: {getattr(bk, 'distortional_status', '')}",
+        y = 0.895
+        # Section Inputs Box
+        ax1.add_patch(mpatches.Rectangle((0.0, y - 0.105), 1.0, 0.105, facecolor="#f8fafc", edgecolor="#cbd5e1", lw=0.8))
+        ax1.text(0.02, y - 0.012, "INPUT PARAMETERS", fontsize=9, fontweight="bold", color="#0f766e", va="top")
+        input_rows = [
+            f"Geometry (mm):  h = {section.h:.2f}   b = {section.b:.2f}   c = {section.lip:.3f}   t = {section.t:.2f}   r_i = {getattr(section, 'r_i', 0.0):.2f}   L = {section.length:.2f}",
+            f"Material:       Fy = {section.material.Fy:.2f} MPa   E = {section.material.E:.1f} MPa   nu = {section.material.nu:.2f}   Fu = {section.material.Fu:.2f} MPa",
+            f"Applied Loads:  P = {section.load.P:.2f} N   Mx = {section.load.Mx:.2f} N*mm   My = {section.load.My:.2f} N*mm",
         ]
-        for line in summary_lines:
-            ax1.text(0.0, y, line, fontsize=8.5, color="#1e293b", va="top", family="monospace" if ":" in line and "|" in line else "sans-serif")
-            y -= 0.023 if line else 0.012
+        for idx, line in enumerate(input_rows):
+            ax1.text(0.02, y - 0.036 - idx * 0.022, line, fontsize=8.0, family="monospace", color="#1e293b", va="top")
+        y -= 0.125
 
-        y -= 0.015
-        ax1.text(0.0, y, "Effective Dimensions After Each Buckling Mode", fontsize=11, fontweight="bold", color="#1e3a5f", va="top")
-        y -= 0.025
+        # Key Summary Cards (2 rows of 3 boxes)
+        ax1.text(0.0, y, "KEY CAPACITY & BUCKLING SUMMARY", fontsize=9.5, fontweight="bold", color="#181c24", va="top")
+        y -= 0.022
+        cards = [
+            ("Gross Area, Ag", f"{_fmt_pdf_val(getattr(eff, '_Ag_sheet1', gr.area))} mm^2"),
+            ("Final Effective Area, Aeff", f"{_fmt_pdf_val(getattr(bk, 'Aeff_distortional', eff.area))} mm^2"),
+            ("Compression Res., Nb,Rd", f"{_fmt_pdf_val(float(bk.NbRd) / 1000.0)} kN"),
+            ("Design Load, Ned", f"{_fmt_pdf_val(float(bk.Ned_global) / 1000.0)} kN"),
+            ("Bending Res., Mb,Rd", f"{_fmt_pdf_val(float(bk.MbRd) / 1e6)} kN*m"),
+            ("Distortional Status", _clean_pdf_text(getattr(bk, "distortional_status", ""))),
+        ]
+        cw, ch = 0.32, 0.052
+        for idx, (lbl, val) in enumerate(cards):
+            col = idx % 3
+            row = idx // 3
+            cx0 = col * 0.34
+            cy0 = y - row * (ch + 0.012) - ch
+            ax1.add_patch(mpatches.Rectangle((cx0, cy0), cw, ch, facecolor="#ffffff", edgecolor="#d1d5e0", lw=0.8))
+            ax1.add_patch(mpatches.Rectangle((cx0, cy0 + ch - 0.005), cw, 0.005, facecolor="#d97706", edgecolor="none"))
+            ax1.text(cx0 + 0.012, cy0 + ch - 0.012, lbl, fontsize=7.5, color="#64748b", va="top")
+            ax1.text(cx0 + 0.012, cy0 + 0.012, val, fontsize=8.8, fontweight="bold", family="monospace", color="#0f766e", va="bottom")
+
+        y -= 2 * (ch + 0.012) + 0.020
+        ax1.text(0.0, y, "EFFECTIVE DIMENSIONS AFTER EACH BUCKLING MODE", fontsize=9.5, fontweight="bold", color="#181c24", va="top")
+        y -= 0.022
 
         mode_titles = {
             "gross": "1. Gross Section",
-            "local_iter1": "2. Local Buckling — Iteration 1",
-            "local_iter2": "3. Local Buckling — Iteration 2",
-            "local_iter3": "4. Local Buckling — Iteration 3",
+            "local_iter1": "2. Local Buckling - Iteration 1",
+            "local_iter2": "3. Local Buckling - Iteration 2",
+            "local_iter3": "4. Local Buckling - Iteration 3",
             "distortional": "5. Distortional Buckling",
         }
         for key, title in mode_titles.items():
             m = modes[key]
-            ax1.text(0.0, y, title, fontsize=9, fontweight="bold", color="#2563eb", va="top")
-            y -= 0.020
+            ax1.add_patch(mpatches.Rectangle((0.0, y - 0.021), 1.0, 0.021, facecolor="#181c24", edgecolor="none"))
+            ax1.text(0.015, y - 0.0105, title, fontsize=8.2, fontweight="bold", color="#f59e0b", va="center")
+            y -= 0.025
             pairs = [f"{k}: {_fmt_pdf_val(v)}" for k, v in m.items()]
-            chunk = []
-            for p in pairs:
-                chunk.append(p)
-                if len(chunk) == 4:
-                    ax1.text(0.02, y, "   |   ".join(chunk), fontsize=7.8, family="monospace", color="#334155", va="top")
-                    y -= 0.018
-                    chunk = []
-            if chunk:
-                ax1.text(0.02, y, "   |   ".join(chunk), fontsize=7.8, family="monospace", color="#334155", va="top")
+            for i in range(0, len(pairs), 3):
+                row_txt = "   |   ".join(pairs[i : i + 3])
+                ax1.text(0.015, y, _clean_pdf_text(row_txt), fontsize=7.6, family="monospace", color="#1e293b", va="top")
                 y -= 0.018
             y -= 0.008
 
+        ax1.text(0.5, 0.005, "Page 1", fontsize=8, color="#94a3b8", ha="center", va="bottom")
         pdf.savefig(fig1)
 
         # ------------------------------------------------------------------
-        # Pages 2+: All 5 Property Groups
+        # Pages 2+: All 5 Property Groups (Clean Table Formatting)
         # ------------------------------------------------------------------
-        fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
-        ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
-        ax_p.axis("off")
-        yp = 0.98
-        ax_p.text(0.0, yp, f"Calculated Section Properties — {section.name}", fontsize=13, fontweight="bold", color="#1e3a5f", va="top")
-        yp -= 0.032
+        page_num = 2
+
+        def _new_prop_page(pnum: int):
+            fp = Figure(figsize=(8.27, 11.69), dpi=150)
+            FigureCanvasPdf(fp)
+            ap = fp.add_axes([0.05, 0.04, 0.90, 0.92])
+            ap.set_xlim(0, 1)
+            ap.set_ylim(0, 1)
+            ap.axis("off")
+            ap.add_patch(mpatches.Rectangle((0.0, 0.955), 1.0, 0.04, facecolor="#181c24", edgecolor="none"))
+            ap.text(0.02, 0.975, _clean_pdf_text(f"Calculated Section Properties - {section.name}"), fontsize=11, fontweight="bold", color="#ffffff", va="center")
+            ap.text(0.5, 0.005, f"Page {pnum}", fontsize=8, color="#94a3b8", ha="center", va="bottom")
+            return fp, ap, 0.935
+
+        fig_p, ax_p, yp = _new_prop_page(page_num)
 
         for g in groups:
             if yp < 0.14:
                 pdf.savefig(fig_p)
-                fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
-                ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
-                ax_p.axis("off")
-                yp = 0.97
+                page_num += 1
+                fig_p, ax_p, yp = _new_prop_page(page_num)
 
-            ax_p.text(0.0, yp, g["title"], fontsize=9.5, fontweight="bold", color="#2563eb", va="top")
-            yp -= 0.022
-            for item in g["items"]:
-                if yp < 0.06:
+            ax_p.add_patch(mpatches.Rectangle((0.0, yp - 0.024), 1.0, 0.024, facecolor="#0f766e", edgecolor="none"))
+            ax_p.text(0.015, yp - 0.012, _clean_pdf_text(g["title"]), fontsize=8.8, fontweight="bold", color="#ffffff", va="center")
+            yp -= 0.026
+
+            for r_idx, item in enumerate(g["items"]):
+                if yp < 0.05:
                     pdf.savefig(fig_p)
-                    fig_p = Figure(figsize=(8.27, 11.69), dpi=150)
-                    ax_p = fig_p.add_axes([0.06, 0.05, 0.88, 0.90])
-                    ax_p.axis("off")
-                    yp = 0.97
-                color = "#059669" if item["starred"] else "#1e293b"
-                ax_p.text(0.02, yp, item["label"], fontsize=7.8, color=color, va="top")
-                ax_p.text(0.98, yp, _fmt_pdf_val(item["value"]), fontsize=7.8, family="monospace", fontweight="bold", color=color, ha="right", va="top")
-                yp -= 0.0175
-            yp -= 0.012
+                    page_num += 1
+                    fig_p, ax_p, yp = _new_prop_page(page_num)
+
+                row_h = 0.0185
+                bg = "#f0fdfa" if item["starred"] else ("#f8fafc" if r_idx % 2 == 0 else "#ffffff")
+                ax_p.add_patch(mpatches.Rectangle((0.0, yp - row_h), 1.0, row_h, facecolor=bg, edgecolor="#e2e8f0", lw=0.4))
+                color = "#0f766e" if item["starred"] else "#1e293b"
+                ax_p.text(0.015, yp - row_h / 2.0, _clean_pdf_text(item["label"]), fontsize=7.6, color=color, va="center")
+                ax_p.text(0.985, yp - row_h / 2.0, _clean_pdf_text(_fmt_pdf_val(item["value"])), fontsize=7.6, family="monospace", fontweight="bold", color=color, ha="right", va="center")
+                yp -= row_h
+            yp -= 0.014
 
         pdf.savefig(fig_p)
 
@@ -585,15 +632,18 @@ def export_section_pdf_bytes(section: CSection) -> bytes:
         # Final Pages: Embedded Summary & Iteration CAD Diagrams
         # ------------------------------------------------------------------
         for title, png_bytes in [
-            ("3-Stage Buckling Summary Diagram (Gross → Local → Distortional)", diagrams["summary_png"]),
+            ("3-Stage Summary Diagram (Gross -> Local -> Distortional)", diagrams["summary_png"]),
             ("5-Panel Buckling Iteration Progression", diagrams["iterations_png"]),
         ]:
+            page_num += 1
             img = mpimg.imread(io.BytesIO(png_bytes), format="png")
             fig_d = Figure(figsize=(11.69, 8.27), dpi=150)
-            fig_d.suptitle(f"{section.name} — {title}", fontsize=12, fontweight="bold", color="#1e3a5f", y=0.96)
-            ax_d = fig_d.add_axes([0.03, 0.04, 0.94, 0.88])
+            FigureCanvasPdf(fig_d)
+            fig_d.suptitle(_clean_pdf_text(f"{section.name} - {title}"), fontsize=12, fontweight="bold", color="#181c24", y=0.96)
+            ax_d = fig_d.add_axes([0.03, 0.05, 0.94, 0.87])
             ax_d.imshow(img)
             ax_d.axis("off")
+            fig_d.text(0.5, 0.015, f"Page {page_num}", fontsize=8, color="#94a3b8", ha="center")
             pdf.savefig(fig_d)
 
     return pdf_buf.getvalue()
