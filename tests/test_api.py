@@ -106,11 +106,39 @@ async def test_diagram_endpoints(client):
 @pytest.mark.anyio
 async def test_diagram_before_analysis(client):
     """Diagram endpoint returns 404 when no analysis has been run."""
-    # Reset cached section — in production this is None on cold start.
     import web.app as wa
-    wa._last_section = None
+    wa._single_sessions.clear()
     r = await client.get("/api/diagram/summary")
     assert r.status_code == 404
+
+
+@pytest.mark.anyio
+async def test_health_endpoint(client):
+    """GET /api/health returns 200 ok for cloud health checks."""
+    r = await client.get("/api/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+@pytest.mark.anyio
+async def test_multi_user_isolation(client):
+    """Two concurrent users get isolated sid tokens and downloads don't overwrite."""
+    user_a = {**BENCHMARK_INPUT, "name": "User_A_Section"}
+    user_b = {**BENCHMARK_INPUT, "name": "User_B_Section", "h": 150.0, "b": 60.0, "lip": 0.0, "r_i": 0.0}
+
+    ra = await client.post("/api/analyze", json=user_a)
+    rb = await client.post("/api/analyze", json=user_b)
+    assert ra.status_code == 200 and rb.status_code == 200
+
+    sid_a = ra.json()["analysis_id"]
+    sid_b = rb.json()["analysis_id"]
+    assert sid_a != sid_b
+
+    dl_a = await client.get(f"/api/download/xlsx?sid={sid_a}")
+    dl_b = await client.get(f"/api/download/xlsx?sid={sid_b}")
+    assert dl_a.status_code == 200 and dl_b.status_code == 200
+    assert "User_A_Section_report.xlsx" in dl_a.headers.get("content-disposition", "")
+    assert "User_B_Section_report.xlsx" in dl_b.headers.get("content-disposition", "")
 
 
 @pytest.mark.anyio

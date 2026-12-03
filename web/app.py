@@ -12,10 +12,13 @@ Endpoints:
 from __future__ import annotations
 
 import base64
+from collections import OrderedDict
 import io
-import sys
 import os
+import sys
+import threading
 import traceback
+import uuid
 
 # Ensure project root is on sys.path so `core.*` imports work
 _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -74,16 +77,44 @@ class SectionInput(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# In-memory cache for the last analysis (single-user scenario)
+# Bounded per-session in-memory cache for multi-user download isolation
 # ---------------------------------------------------------------------------
-_last_section = None
-_last_result = None
-_last_batch_xlsx = None
+_MAX_SESSIONS = 100
+_CACHE_LOCK = threading.Lock()
+_single_sessions: OrderedDict[str, object] = OrderedDict()
+_batch_sessions: OrderedDict[str, bytes] = OrderedDict()
+
+
+def _put_session(store: OrderedDict, key: str, value: object) -> None:
+    with _CACHE_LOCK:
+        store[key] = value
+        store.move_to_end(key)
+        while len(store) > _MAX_SESSIONS:
+            store.popitem(last=False)
+
+
+def _get_session(store: OrderedDict, sid: str | None):
+    with _CACHE_LOCK:
+        if sid:
+            val = store.get(sid)
+            if val is not None:
+                store.move_to_end(sid)
+            return val
+        if store:
+            last_key = next(reversed(store))
+            return store[last_key]
+        return None
 
 
 # ---------------------------------------------------------------------------
 # API endpoints
 # ---------------------------------------------------------------------------
+
+@app.get("/api/health")
+async def health():
+    """Health check endpoint for cloud deployment platforms."""
+    return {"status": "ok"}
+
 
 @app.get("/api/presets")
 async def get_presets():
@@ -97,7 +128,6 @@ async def get_presets():
 @app.post("/api/analyze")
 async def analyze(inp: SectionInput):
     """Run the full CFS beam-column analysis and return structured results."""
-    global _last_section, _last_result
     try:
         section, result = run_section_analysis(
             h=inp.h,
@@ -115,8 +145,9 @@ async def analyze(inp: SectionInput):
             Fu=inp.Fu,
             name=inp.name,
         )
-        _last_section = section
-        _last_result = result
+        analysis_id = uuid.uuid4().hex[:12]
+        _put_session(_single_sessions, analysis_id, section)
+        result["analysis_id"] = analysis_id
 
         # Also generate diagrams as base64 for embedding directly in JSON
         diagrams = render_section_diagrams_bytes(section)
@@ -134,38 +165,38 @@ async def analyze(inp: SectionInput):
 
 
 @app.get("/api/diagram/{kind}")
-async def get_diagram(kind: str):
+async def get_diagram(kind: str, sid: str | None = Query(default=None)):
     """Return a PNG diagram: 'summary' or 'iterations'."""
-    global _last_section
-    if _last_section is None:
-        raise HTTPException(status_code=404, detail="No analysis run yet. Submit inputs first.")
+    section = _get_session(_single_sessions, sid)
+    if section is None:
+        raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
     if kind not in ("summary", "iterations"):
         raise HTTPException(status_code=400, detail="kind must be 'summary' or 'iterations'.")
     try:
-        diagrams = render_section_diagrams_bytes(_last_section)
+        diagrams = render_section_diagrams_bytes(section)
         key = f"{kind}_png"
         return StreamingResponse(
             io.BytesIO(diagrams[key]),
             media_type="image/png",
-            headers={"Content-Disposition": f"attachment; filename=section_{kind}.png"},
+            headers={"Content-Disposition": f"attachment; filename={section.name}_{kind}.png"},
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/download/xlsx")
-async def download_xlsx():
-    """Generate and download the full Excel report for the last analysis."""
-    global _last_section
-    if _last_section is None:
-        raise HTTPException(status_code=404, detail="No analysis run yet. Submit inputs first.")
+async def download_xlsx(sid: str | None = Query(default=None)):
+    """Generate and download the full Excel report for the requested analysis session."""
+    section = _get_session(_single_sessions, sid)
+    if section is None:
+        raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
     try:
-        xlsx_bytes = export_section_excel_bytes(_last_section)
+        xlsx_bytes = export_section_excel_bytes(section)
         return StreamingResponse(
             io.BytesIO(xlsx_bytes),
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={
-                "Content-Disposition": f"attachment; filename={_last_section.name}_report.xlsx"
+                "Content-Disposition": f"attachment; filename={section.name}_report.xlsx"
             },
         )
     except Exception as e:
@@ -173,18 +204,18 @@ async def download_xlsx():
 
 
 @app.get("/api/download/pdf")
-async def download_pdf():
-    """Generate and download the multi-page PDF report for the last analysis."""
-    global _last_section
-    if _last_section is None:
-        raise HTTPException(status_code=404, detail="No analysis run yet. Submit inputs first.")
+async def download_pdf(sid: str | None = Query(default=None)):
+    """Generate and download the multi-page PDF report for the requested analysis session."""
+    section = _get_session(_single_sessions, sid)
+    if section is None:
+        raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
     try:
-        pdf_bytes = export_section_pdf_bytes(_last_section)
+        pdf_bytes = export_section_pdf_bytes(section)
         return StreamingResponse(
             io.BytesIO(pdf_bytes),
             media_type="application/pdf",
             headers={
-                "Content-Disposition": f"attachment; filename={_last_section.name}_report.pdf"
+                "Content-Disposition": f"attachment; filename={section.name}_report.pdf"
             },
         )
     except Exception as e:
@@ -208,11 +239,12 @@ async def download_input_template():
 @app.post("/api/analyze-batch")
 async def analyze_batch(request: Request):
     """Accept raw .xlsx bytes, run batch analysis across all rows, cache output workbook."""
-    global _last_batch_xlsx
     try:
         xlsx_bytes = await request.body()
         summary, out_bytes = run_batch_excel_analysis(xlsx_bytes)
-        _last_batch_xlsx = out_bytes
+        batch_id = uuid.uuid4().hex[:12]
+        _put_session(_batch_sessions, batch_id, out_bytes)
+        summary["batch_id"] = batch_id
         return summary
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
@@ -222,13 +254,13 @@ async def analyze_batch(request: Request):
 
 
 @app.get("/api/download/batch-xlsx")
-async def download_batch_xlsx():
-    """Download the multi-section .xlsx report from the last batch Excel run."""
-    global _last_batch_xlsx
-    if _last_batch_xlsx is None:
-        raise HTTPException(status_code=404, detail="No batch analysis run yet. Upload an .xlsx file first.")
+async def download_batch_xlsx(sid: str | None = Query(default=None)):
+    """Download the multi-section .xlsx report from the requested batch Excel run."""
+    batch_bytes = _get_session(_batch_sessions, sid)
+    if batch_bytes is None:
+        raise HTTPException(status_code=404, detail="No batch analysis found for this session. Upload an .xlsx file first.")
     return StreamingResponse(
-        io.BytesIO(_last_batch_xlsx),
+        io.BytesIO(batch_bytes),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": "attachment; filename=cfss_batch_results.xlsx"},
     )

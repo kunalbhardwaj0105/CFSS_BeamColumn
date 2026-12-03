@@ -749,6 +749,8 @@ html, body { height: 100%; font-family: var(--font); background: var(--canvas-bg
 const state = {
   presets: [],
   lastData: null,
+  analysisId: null,
+  batchId: null,
   batchRows: [],
   batchFile: null,
   stage: 'gross',
@@ -1077,6 +1079,7 @@ async function triggerCalculate() {
     }
     const data = await res.json();
     state.lastData = data;
+    state.analysisId = data.analysis_id || null;
     renderResults(data);
 
     pill.className = 'status-pill ok';
@@ -1238,6 +1241,7 @@ async function runBatchUpload() {
       throw new Error(err.detail || `HTTP ${res.status}`);
     }
     const data = await res.json();
+    state.batchId = data.batch_id || null;
     state.batchRows = data.rows || [];
 
     el('batch-summary-cards').innerHTML = [
@@ -1290,11 +1294,12 @@ function inspectBatchRow(idx) {
 }
 
 // ==================== DOWNLOADS ====================
-function downloadXlsx() { window.open('/api/download/xlsx', '_blank'); }
-function downloadPdf()  { window.open('/api/download/pdf', '_blank'); }
-function downloadImg(kind) { window.open('/api/diagram/' + kind, '_blank'); }
+function sidQuery(id) { return id ? `?sid=${encodeURIComponent(id)}` : ''; }
+function downloadXlsx() { window.open('/api/download/xlsx' + sidQuery(state.analysisId), '_blank'); }
+function downloadPdf()  { window.open('/api/download/pdf' + sidQuery(state.analysisId), '_blank'); }
+function downloadImg(kind) { window.open('/api/diagram/' + kind + sidQuery(state.analysisId), '_blank'); }
 function downloadTemplateXlsx() { window.open('/api/template/xlsx', '_blank'); }
-function downloadBatchXlsx()    { window.open('/api/download/batch-xlsx', '_blank'); }
+function downloadBatchXlsx()    { window.open('/api/download/batch-xlsx' + sidQuery(state.batchId), '_blank'); }
 
 function downloadSvgSnapshot() {
   const svgData = new XMLSerializer().serializeToString(el('cad-svg'));
