@@ -36,7 +36,6 @@ from core.service import (
     run_section_analysis,
     render_section_diagrams_bytes,
     export_section_excel_bytes,
-    export_section_pdf_bytes,
     load_preset_sections,
     build_input_template_excel_bytes,
     run_batch_excel_analysis,
@@ -210,30 +209,6 @@ async def download_xlsx(sid: str | None = Query(default=None)):
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             headers={
                 "Content-Disposition": f'attachment; filename="{fname}"'
-            },
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/api/download/pdf")
-async def download_pdf(
-    sid: str | None = Query(default=None),
-    inline: bool = Query(default=False),
-):
-    """Generate and download/preview the multi-page PDF report for the requested analysis session."""
-    section = _get_session(_single_sessions, sid)
-    if section is None:
-        raise HTTPException(status_code=404, detail="No analysis found for this session. Submit inputs first.")
-    try:
-        pdf_bytes = export_section_pdf_bytes(section)
-        disp = "inline" if inline else "attachment"
-        fname = f"{_safe_filename(section.name)}_report.pdf"
-        return StreamingResponse(
-            io.BytesIO(pdf_bytes),
-            media_type="application/pdf",
-            headers={
-                "Content-Disposition": f'{disp}; filename="{fname}"'
             },
         )
     except Exception as e:

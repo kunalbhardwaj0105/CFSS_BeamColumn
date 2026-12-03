@@ -148,7 +148,8 @@ async def test_index_page(client):
     assert r.status_code == 200
     assert "CFSS Beam-Column" in r.text
     assert "Cad Diagrams" in r.text
-    assert "downloadPdf()" in r.text
+    assert "downloadXlsx()" in r.text
+    assert "downloadPdf()" not in r.text
 
 
 @pytest.mark.anyio
@@ -162,32 +163,6 @@ async def test_get_presets(client):
     first = presets[0]
     for key in ("name", "h", "b", "lip", "t", "r_i", "L", "P", "Mx", "My", "Fy", "E", "nu", "Fu"):
         assert key in first
-
-
-@pytest.mark.anyio
-async def test_download_pdf(client):
-    """Run analysis then download & inline-preview PDF — verify valid multi-page PDF via pypdf."""
-    from pypdf import PdfReader
-
-    r1 = await client.post("/api/analyze", json=BENCHMARK_INPUT)
-    assert r1.status_code == 200
-    sid = r1.json()["analysis_id"]
-
-    r2 = await client.get(f"/api/download/pdf?sid={sid}")
-    assert r2.status_code == 200
-    assert r2.headers.get("content-type", "").startswith("application/pdf")
-    assert "attachment;" in r2.headers.get("content-disposition", "")
-    assert r2.content[:5] == b"%PDF-"
-    assert len(r2.content) > 10000
-
-    reader = PdfReader(io.BytesIO(r2.content))
-    assert len(reader.pages) >= 4
-    page1_text = reader.pages[0].extract_text() or ""
-    assert "CFSS Beam-Column Analysis Report" in page1_text
-
-    r3 = await client.get(f"/api/download/pdf?sid={sid}&inline=true")
-    assert r3.status_code == 200
-    assert "inline;" in r3.headers.get("content-disposition", "")
 
 
 @pytest.mark.anyio

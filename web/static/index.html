@@ -1282,9 +1282,8 @@
 
     <div class="topbar-actions">
       <span class="status-pill" id="status-pill">Ready</span>
-      <button class="top-btn primary" id="top-preview" onclick="openPreview('pdf')" disabled>👁 Preview</button>
+      <button class="top-btn primary" id="top-preview" onclick="openPreview('xlsx')" disabled>👁 Preview</button>
       <button class="top-btn" id="top-xlsx" onclick="downloadXlsx()" disabled>📥 .xlsx</button>
-      <button class="top-btn" id="top-pdf" onclick="downloadPdf()" disabled>📄 PDF</button>
       <button class="top-btn" id="top-summary" onclick="downloadImg('summary')" disabled>🖼 Summary</button>
       <button class="top-btn" id="top-iter" onclick="downloadImg('iterations')" disabled>🖼 Iterations</button>
       <button class="top-btn primary" id="top-jump-results" onclick="jumpToResults()" style="display:none">📊 Results
@@ -1506,7 +1505,6 @@
         <h2>📊 Full Engineering Results — <span id="result-name"></span></h2>
         <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
           <button class="top-btn" onclick="downloadXlsx()">📥 Download .xlsx Report</button>
-          <button class="top-btn" onclick="downloadPdf()">📄 Download PDF Report</button>
           <button class="top-btn" onclick="downloadImg('summary')">🖼 Summary PNG</button>
           <button class="top-btn" onclick="downloadImg('iterations')">🖼 Iterations PNG</button>
         </div>
@@ -1637,7 +1635,7 @@
       el('mode-batch-btn').classList.toggle('active', mode === 'batch');
       el('view-single').classList.toggle('active', mode === 'single');
       el('view-batch').classList.toggle('active', mode === 'batch');
-      const singleOnly = ['top-preview', 'top-xlsx', 'top-pdf', 'top-summary', 'top-iter', 'top-calc'];
+      const singleOnly = ['top-preview', 'top-xlsx', 'top-summary', 'top-iter', 'top-calc'];
       singleOnly.forEach(id => { el(id).style.display = mode === 'single' ? 'inline-flex' : 'none'; });
       if (mode === 'batch') el('top-jump-results').style.display = 'none';
       else if (state.lastData) el('top-jump-results').style.display = 'inline-flex';
@@ -1942,7 +1940,7 @@
       const s = data.summary;
       const gMode = (data.buckling_modes && data.buckling_modes.gross) || {};
 
-      ['top-preview', 'top-xlsx', 'top-pdf', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
+      ['top-preview', 'top-xlsx', 'top-summary', 'top-iter'].forEach(id => el(id).disabled = false);
       el('top-jump-results').style.display = 'inline-flex';
 
       el('fs-badge').textContent = 'Calculated';
@@ -2114,8 +2112,18 @@
     // ==================== DOWNLOADS ====================
     function sidQuery(id) { return id ? `?sid=${encodeURIComponent(id)}` : ''; }
     function downloadXlsx() { window.open('/api/download/xlsx' + sidQuery(state.analysisId), '_blank'); }
-    function downloadPdf() { window.open('/api/download/pdf' + sidQuery(state.analysisId), '_blank'); }
-    function downloadImg(kind) { window.open('/api/diagram/' + kind + sidQuery(state.analysisId), '_blank'); }
+    function downloadImg(kind) {
+      const b64 = state.lastData && state.lastData.diagrams &&
+        (kind === 'summary' ? state.lastData.diagrams.summary_png_b64 : state.lastData.diagrams.iterations_png_b64);
+      if (b64) {
+        const a = document.createElement('a');
+        a.href = 'data:image/png;base64,' + b64;
+        a.download = `${el('inp-name').value || 'section'}_${kind}.png`;
+        a.click();
+        return;
+      }
+      window.open('/api/diagram/' + kind + sidQuery(state.analysisId), '_blank');
+    }
     function downloadTemplateXlsx() { window.open('/api/template/xlsx', '_blank'); }
     function downloadBatchXlsx() { window.open('/api/download/batch-xlsx' + sidQuery(state.batchId), '_blank'); }
 
@@ -2139,8 +2147,7 @@
     <div class="preview-modal">
       <div class="preview-hdr">
         <div class="preview-tabs">
-          <button type="button" class="preview-tab active" data-ptab="pdf" onclick="switchPreviewTab('pdf')">📄 PDF Report</button>
-          <button type="button" class="preview-tab" data-ptab="xlsx" onclick="switchPreviewTab('xlsx')">📥 Excel Sheet (.xlsx)</button>
+          <button type="button" class="preview-tab active" data-ptab="xlsx" onclick="switchPreviewTab('xlsx')">📥 Excel Sheet (.xlsx)</button>
           <button type="button" class="preview-tab" data-ptab="summary" onclick="switchPreviewTab('summary')">🖼 Summary CAD</button>
           <button type="button" class="preview-tab" data-ptab="iterations" onclick="switchPreviewTab('iterations')">🖼 Iterations CAD</button>
         </div>
@@ -2154,12 +2161,12 @@
   </div>
 
   <script>
-    let activePreviewTab = 'pdf';
+    let activePreviewTab = 'xlsx';
 
     function openPreview(tab) {
       if (!state.lastData) return;
       el('preview-modal').classList.add('active');
-      switchPreviewTab(tab || 'pdf');
+      switchPreviewTab(tab || 'xlsx');
     }
 
     function closePreview() {
@@ -2173,12 +2180,8 @@
         b.classList.toggle('active', b.dataset.ptab === tab);
       });
       const body = el('preview-body');
-      const sid = sidQuery(state.analysisId);
-      const joinChar = sid ? '&' : '?';
 
-      if (tab === 'pdf') {
-        body.innerHTML = `<iframe class="preview-frame" src="/api/download/pdf${sid}${joinChar}inline=true" title="PDF Preview"></iframe>`;
-      } else if (tab === 'xlsx') {
+      if (tab === 'xlsx') {
         const groupsHtml = (state.lastData.groups || []).map(g => {
           const rows = g.items.map(it => `
             <tr class="prop-row ${it.starred ? 'starred' : ''}">
@@ -2189,16 +2192,21 @@
           return `<table class="prop-table" style="margin-bottom:1rem;"><caption>${g.title}</caption><tbody>${rows}</tbody></table>`;
         }).join('');
         body.innerHTML = `<div style="background:#fff; padding:1rem; border-radius:8px; border:1px solid var(--border-light);">${groupsHtml}</div>`;
-      } else if (tab === 'summary') {
-        body.innerHTML = `<div class="preview-img-wrap"><img src="/api/diagram/summary${sid}${joinChar}inline=true" alt="Summary CAD Preview" /></div>`;
-      } else if (tab === 'iterations') {
-        body.innerHTML = `<div class="preview-img-wrap"><img src="/api/diagram/iterations${sid}${joinChar}inline=true" alt="Iterations CAD Preview" /></div>`;
+      } else if (tab === 'summary' || tab === 'iterations') {
+        const d = state.lastData.diagrams || {};
+        const b64 = tab === 'summary' ? d.summary_png_b64 : d.iterations_png_b64;
+        if (b64) {
+          body.innerHTML = `<div class="preview-img-wrap"><img src="data:image/png;base64,${b64}" alt="${tab} CAD Preview" /></div>`;
+        } else {
+          const sid = sidQuery(state.analysisId);
+          const joinChar = sid ? '&' : '?';
+          body.innerHTML = `<div class="preview-img-wrap"><img src="/api/diagram/${tab}${sid}${joinChar}inline=true" alt="${tab} CAD Preview" /></div>`;
+        }
       }
     }
 
     function downloadActivePreview() {
-      if (activePreviewTab === 'pdf') downloadPdf();
-      else if (activePreviewTab === 'xlsx') downloadXlsx();
+      if (activePreviewTab === 'xlsx') downloadXlsx();
       else downloadImg(activePreviewTab);
     }
   </script>
